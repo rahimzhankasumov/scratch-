@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КиберАкадемия // Neo-Tokyo Junior HUD • 2 класс</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Шрифты Orbitron + Chakra Petch (кибер-акценты) и Nunito + Inter (читаемость для 2 класса) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Конфетти -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Nunito', 'sans-serif'],
+                        cyber: ['Orbitron', 'Chakra Petch', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#090D16',
+                            panel: '#0D1426',
+                            cyan: '#00F0FF',
+                            magenta: '#D946EF',
+                            yellow: '#FACC15',
+                            green: '#10B981',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #090D16;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.12) 0%, transparent 38%),
+                radial-gradient(circle at 85% 25%, rgba(217, 70, 239, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+                linear-gradient(to right, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            color: #F1F5F9;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Голографические HUD-панели */
+        .cyber-hud {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 13, 22, 0.96) 100%);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(0, 240, 255, 0.35);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.08), inset 0 0 18px rgba(0, 240, 255, 0.04);
+            position: relative;
+        }
+
+        .cyber-hud-magenta {
+            background: linear-gradient(145deg, rgba(22, 14, 38, 0.93) 0%, rgba(10, 14, 28, 0.96) 100%);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(217, 70, 239, 0.42);
+            box-shadow: 0 0 28px rgba(217, 70, 239, 0.12), inset 0 0 18px rgba(217, 70, 239, 0.05);
+        }
+
+        .cyber-hud-yellow {
+            background: linear-gradient(145deg, rgba(28, 22, 12, 0.92) 0%, rgba(10, 14, 24, 0.96) 100%);
+            backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(250, 204, 21, 0.45);
+            box-shadow: 0 0 26px rgba(250, 204, 21, 0.10), inset 0 0 16px rgba(250, 204, 21, 0.04);
+        }
+
+        .cyber-cut {
+            clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+        }
+
+        /* Неоновые объёмные кнопки */
+        .neon-btn-cyan {
+            background: linear-gradient(135deg, #00F0FF 0%, #0284C7 100%);
+            color: #04101E;
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .neon-btn-cyan:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 24px rgba(0, 240, 255, 0.75);
+        }
+
+        .neon-btn-magenta {
+            background: linear-gradient(135deg, #E879F9 0%, #C026D3 60%, #86198F 100%);
+            color: #FFFFFF;
+            box-shadow: 0 0 16px rgba(217, 70, 239, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .neon-btn-magenta:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 24px rgba(217, 70, 239, 0.75);
+        }
+
+        .neon-btn-green {
+            background: linear-gradient(135deg, #34D399 0%, #059669 100%);
+            color: #03150E;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .neon-btn-green:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.75);
+        }
+
+        .neon-btn-scratch {
+            background: linear-gradient(135deg, #FACC15 0%, #F97316 100%);
+            color: #090D16;
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .neon-btn-scratch:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 24px rgba(250, 204, 21, 0.8);
+        }
+
+        .neon-text-cyan {
+            text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+        }
+
+        /* Блоки Scratch */
+        .scratch-block {
+            border-radius: 12px;
+            position: relative;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            user-select: none;
+        }
+
+        /* Сцена Scratch 160x160 */
+        .scratch-cyber-grid {
+            background-color: #060B19;
+            background-image:
+                linear-gradient(to right, rgba(0, 240, 255, 0.16) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 240, 255, 0.16) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Чистая светлая печать для Грамоты и КТП */
+        @media print {
+            body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #printArea, #printArea * {
+                visibility: visible;
+            }
+            #printArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #FFFFFF !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+    <!-- Всплывающее HUD-уведомление (Toast) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="cyber-hud rounded-2xl px-5 py-3.5 shadow-2xl border-2 border-cyan-400 flex items-center gap-3 max-w-sm">
+            <div id="toastIcon" class="w-9 h-9 rounded-xl bg-cyan-400/20 border border-cyan-400 text-cyan-300 flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div id="toastText" class="text-sm font-bold text-slate-100"></div>
+        </div>
+    </div>
+
+    <!-- ШАПКА ПОРТАЛА -->
+    <header class="sticky top-0 z-40 cyber-hud border-b border-cyan-500/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Кибер-логотип -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl neon-btn-cyan flex items-center justify-center text-xl shadow-lg">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <div>
+                    <h1 id="navTitle" class="font-cyber font-black text-sm sm:text-base text-cyan-300 neon-text-cyan tracking-wider leading-tight">
+                        КиберАкадемия // HUD
+                    </h1>
+                    <p id="navSubtitle" class="text-[11px] font-bold text-fuchsia-300">
+                        Neo-Tokyo Junior HUD • 2 класс
+                    </p>
+                </div>
+            </div>
+
+            <!-- Быстрая навигация -->
+            <nav class="hidden 2xl:flex items-center gap-1 bg-slate-950/70 p-1 rounded-2xl border border-cyan-500/30">
+                <button onclick="scrollToSection('profileSection')" id="navLink0" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-cyan-500/20 hover:text-cyan-300 transition">Визитка</button>
+                <button onclick="scrollToSection('module1Section')" id="navLink1" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-cyan-500/20 hover:text-cyan-300 transition">Устройства ПК</button>
+                <button onclick="scrollToSection('module2Section')" id="navLink2" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-cyan-500/20 hover:text-cyan-300 transition">Кибер-Щит</button>
+                <button onclick="scrollToSection('module3Section')" id="navLink3" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-cyan-500/20 hover:text-cyan-300 transition">Scratch</button>
+                <button onclick="scrollToSection('homeworkSection')" id="navLinkHw" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-yellow-300 hover:bg-yellow-500/20 transition">Сдать ДЗ</button>
+                <button onclick="scrollToSection('module4Section')" id="navLink4" class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-200 hover:bg-cyan-500/20 hover:text-cyan-300 transition">Тест</button>
+            </nav>
+
+            <!-- Правая панель: Звёзды, Ссылка на Scratch, Сдать ДЗ, КТП, Язык -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Счётчик энерго-звёзд -->
+                <div class="bg-yellow-400/10 border border-yellow-400/60 rounded-2xl px-3 py-1.5 flex items-center gap-1.5 shadow-[0_0_12px_rgba(250,204,21,0.2)]" title="Энерго-звёзды кадета">
+                    <i class="fa-solid fa-star text-yellow-400 text-sm animate-pulse"></i>
+                    <span id="starCount" class="font-cyber font-black text-yellow-300 text-sm">0</span>
+                </div>
+
+                <!-- Прямая ссылка на сайт Scratch -->
+                <a href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener noreferrer" class="neon-btn-scratch rounded-2xl px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5">
+                    <i class="fa-solid fa-cat"></i>
+                    <span id="btnHeaderScratch">Открыть Scratch</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+
+                <!-- Кнопка перехода к сдаче ДЗ -->
+                <button onclick="scrollToSection('homeworkSection')" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 rounded-2xl px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span id="btnHeaderHw">Сдать ДЗ</span>
+                </button>
+
+                <!-- Кнопка КТП (Для учителя) -->
+                <button onclick="openKtpSection()" class="neon-btn-magenta rounded-2xl px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-word"></i>
+                    <span id="btnKtpHeader">КТП (Учителю)</span>
+                </button>
+
+                <!-- Переключатель языка RU / KZ -->
+                <div class="bg-slate-950 p-1 rounded-2xl border border-cyan-500/40 flex items-center">
+                    <button id="langRuBtn" onclick="setLang('ru')" class="px-2 py-1 rounded-xl text-xs font-cyber font-black bg-cyan-400 text-slate-950 shadow transition">RU</button>
+                    <button id="langKzBtn" onclick="setLang('kz')" class="px-2 py-1 rounded-xl text-xs font-cyber font-black text-cyan-300 hover:bg-cyan-500/20 transition">KZ</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+
+        <!-- ГЛАВНЫЙ HUD-БАННЕР -->
+        <section class="cyber-hud cyber-cut p-6 sm:p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="inline-flex items-center gap-2 bg-cyan-400/15 text-cyan-300 px-3.5 py-1 rounded-full text-xs font-cyber font-bold border border-cyan-400/40">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                        <span id="heroBadge">СИСТЕМА АКТИВИРОВАНА • ЦИФРОВАЯ ГРАМОТНОСТЬ + SCRATCH</span>
+                    </div>
+                    <h2 id="heroTitle" class="font-heading font-black text-2xl sm:text-4xl text-white leading-tight">
+                        Добро пожаловать в <span class="text-cyan-300 neon-text-cyan">КиберАкадемию</span> Юных Изобретателей!
+                    </h2>
+                    <p id="heroDesc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        Привет, Кадет! Изучи устройства компьютера, активируй Кибер-Щит безопасности, выполни пошаговые практические работы в редакторе Scratch и отправь готовый проект учителю.
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <button onclick="scrollToSection('module3Section')" class="neon-btn-cyan font-heading font-black px-5 py-3 rounded-2xl text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-code"></i>
+                            <span id="heroStartBtn">Практика в Scratch</span>
+                        </button>
+                        <a href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener noreferrer" class="neon-btn-scratch font-heading font-black px-5 py-3 rounded-2xl text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-cat"></i>
+                            <span id="heroScratchExtBtn">Открыть редактор Scratch (scratch.mit.edu)</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                        <button onclick="scrollToSection('homeworkSection')" class="bg-slate-900/90 hover:bg-emerald-950/60 text-emerald-300 border border-emerald-500/50 font-heading font-extrabold px-5 py-3 rounded-2xl text-sm flex items-center gap-2 transition">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span id="heroHwBtn">Загрузить ДЗ учителю</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Голограмма Наставника -->
+                <div class="lg:col-span-4 flex justify-center">
+                    <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-3xl bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-cyan-400 p-[2px] shadow-[0_0_30px_rgba(0,240,255,0.28)]">
+                        <div class="w-full h-full bg-[#090F1E] rounded-[22px] flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+                            <div class="text-[10px] font-cyber text-cyan-400/80 tracking-widest uppercase mb-1">HOLO-MENTOR // ACTIVE</div>
+                            <div id="heroBigAvatar" class="text-6xl sm:text-7xl mb-2 drop-shadow-[0_0_15px_rgba(0,240,255,0.5)]">🐱</div>
+                            <div id="heroHelperLabel" class="font-heading font-black text-white text-base">Кибер-Кот Скретч</div>
+                            <div id="heroHelperSub" class="text-xs font-bold text-cyan-300 mt-0.5">Цифровой наставник кадета</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ВВОДНЫЙ МОДУЛЬ: ВИЗИТКА КАДЕТА -->
+        <section id="profileSection" class="cyber-hud rounded-3xl p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-400/20 border border-cyan-400 text-cyan-300 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-id-badge"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-cyber font-bold uppercase tracking-wider text-cyan-400" id="mod0Tag">Вводный модуль // Авторизация</span>
+                        <h3 class="font-heading font-black text-xl sm:text-2xl text-white" id="mod0Title">Визитка Кадета</h3>
+                    </div>
+                </div>
+                <button onclick="resetSavedProgress()" class="text-xs font-bold text-slate-400 hover:text-rose-300 bg-slate-900/80 border border-slate-700 px-3 py-1.5 rounded-xl transition">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> <span id="btnResetProgress">Сбросить прогресс</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Имя кадета -->
+                <div class="bg-slate-950/70 rounded-2xl p-4 border border-cyan-500/30">
+                    <label id="lblName" class="block text-xs font-extrabold text-cyan-300 uppercase mb-2">1. Введи Имя и Фамилию</label>
+                    <input type="text" id="studentNameInput" placeholder="Например: Алихан Сериков" oninput="updateProfile()" class="w-full px-4 py-2.5 rounded-xl border border-cyan-500/50 focus:border-cyan-300 focus:outline-none font-bold text-white bg-slate-900 placeholder-slate-500">
+                </div>
+
+                <!-- Выбор класса -->
+                <div class="bg-slate-950/70 rounded-2xl p-4 border border-cyan-500/30">
+                    <label id="lblClass" class="block text-xs font-extrabold text-cyan-300 uppercase mb-2">2. Выбери отряд (Класс)</label>
+                    <div class="grid grid-cols-4 gap-2" id="classButtons">
+                        <button data-cls="2 «А»" onclick="selectClass('2 «А»', this)" class="class-btn py-2.5 rounded-xl font-heading font-black text-sm border border-cyan-400 bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.4)]">2 «А»</button>
+                        <button data-cls="2 «Б»" onclick="selectClass('2 «Б»', this)" class="class-btn py-2.5 rounded-xl font-heading font-black text-sm border border-cyan-500/30 bg-slate-900 text-slate-200 hover:border-cyan-400">2 «Б»</button>
+                        <button data-cls="2 «В»" onclick="selectClass('2 «В»', this)" class="class-btn py-2.5 rounded-xl font-heading font-black text-sm border border-cyan-500/30 bg-slate-900 text-slate-200 hover:border-cyan-400">2 «В»</button>
+                        <button data-cls="2 «Г»" onclick="selectClass('2 «Г»', this)" class="class-btn py-2.5 rounded-xl font-heading font-black text-sm border border-cyan-500/30 bg-slate-900 text-slate-200 hover:border-cyan-400">2 «Г»</button>
+                    </div>
+                </div>
+
+                <!-- Выбор кибер-аватара -->
+                <div class="bg-slate-950/70 rounded-2xl p-4 border border-cyan-500/30">
+                    <label id="lblAvatar" class="block text-xs font-extrabold text-cyan-300 uppercase mb-2">3. Выбери кибер-аватара</label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button data-emoji="🐱" onclick="selectAvatar('🐱', 'Кибер-Кот Скретч', 'Кибер-Мысық Скретч', this)" class="avatar-btn p-2 rounded-xl border border-cyan-400 bg-cyan-400/20 text-2xl flex flex-col items-center">
+                            <span>🐱</span>
+                            <span id="avLblCat" class="text-[10px] font-bold text-cyan-200 mt-0.5">Кибер-Кот</span>
+                        </button>
+                        <button data-emoji="🤖" onclick="selectAvatar('🤖', 'Робот-Изобретатель', 'Өнертапқыш Робот', this)" class="avatar-btn p-2 rounded-xl border border-cyan-500/30 bg-slate-900 hover:border-cyan-400 text-2xl flex flex-col items-center">
+                            <span>🤖</span>
+                            <span id="avLblBot" class="text-[10px] font-bold text-slate-300 mt-0.5">Робот</span>
+                        </button>
+                        <button data-emoji="🐆" onclick="selectAvatar('🐆', 'Снежный Барс', 'Қар Барысы', this)" class="avatar-btn p-2 rounded-xl border border-cyan-500/30 bg-slate-900 hover:border-cyan-400 text-2xl flex flex-col items-center">
+                            <span>🐆</span>
+                            <span id="avLblBars" class="text-[10px] font-bold text-slate-300 mt-0.5">Барс</span>
+                        </button>
+                        <button data-emoji="🦉" onclick="selectAvatar('🦉', 'Мудрый Совёнок', 'Дана Жапалақ', this)" class="avatar-btn p-2 rounded-xl border border-cyan-500/30 bg-slate-900 hover:border-cyan-400 text-2xl flex flex-col items-center">
+                            <span>🦉</span>
+                            <span id="avLblOwl" class="text-[10px] font-bold text-slate-300 mt-0.5">Совёнок</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- МОДУЛЬ 1: АРХИТЕКТУРА ПК -->
+        <section id="module1Section" class="cyber-hud rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-400/20 border border-cyan-400 text-cyan-300 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-computer"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-cyber font-bold uppercase tracking-wider text-cyan-400" id="mod1Tag">Модуль 1 // ГОСО РК 2.1.2.1</span>
+                        <h3 class="font-heading font-black text-xl sm:text-2xl text-white" id="mod1Title">Архитектура ПК: Устройства ввода и вывода</h3>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button id="tabInputBtn" onclick="filterDevices('input')" class="px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.4)]">
+                        <i class="fa-solid fa-arrow-right-to-bracket mr-1"></i> <span id="lblInputTab">Устройства ввода (6)</span>
+                    </button>
+                    <button id="tabOutputBtn" onclick="filterDevices('output')" class="px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-900 text-slate-200 border border-cyan-500/30 hover:border-fuchsia-400">
+                        <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> <span id="lblOutputTab">Устройства вывода (4)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Карточки периферийных модулей -->
+            <div id="devicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <!-- Практическое задание №1 в текстовом виде (Архитектура ПК) -->
+            <div class="bg-slate-950/85 rounded-2xl p-5 border border-cyan-400/40 space-y-2">
+                <div class="flex items-center gap-2 text-cyan-300 font-heading font-black text-base">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span id="mod1TextPracTitle">Текстовое практическое задание №1: «Классификация устройств ПК»</span>
+                </div>
+                <p id="mod1TextPracBody" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <strong>Задание:</strong> Прослушай голосовые справки ко всем 10 устройствам, затем пройди тренажёр-сортировщик ниже без ошибок (набери 10/10 баллов). Дополнительно выпиши в тетрадь 3 устройства ввода и 3 устройства вывода, которые есть у тебя дома или в компьютерном классе.
+                </p>
+            </div>
+
+            <!-- Интерактивный сортировщик «Распредели по корзинам» -->
+            <div class="bg-slate-950/80 rounded-2xl p-5 sm:p-6 border border-fuchsia-500/40">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h4 class="font-heading font-black text-lg sm:text-xl text-fuchsia-300" id="sorterTitle">
+                            🎮 Кибер-тренажёр: «Распредели по корзинам: Ввод / Вывод»
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-300" id="sorterDesc">
+                            Определи, в какую корзину отправить устройство: ВВОД данных в ПК или ВЫВОД информации человеку!
+                        </p>
+                    </div>
+                    <div class="bg-slate-900 px-4 py-2 rounded-xl border border-cyan-400/50 font-cyber font-bold text-sm text-cyan-300">
+                        <span id="sorterProgressLabel">Счёт:</span> <span id="sorterScore">0</span> / 10
+                    </div>
+                </div>
+
+                <div id="sorterGameBox" class="bg-[#0B1222] rounded-2xl p-6 text-center border border-cyan-500/30 max-w-xl mx-auto">
+                    <div id="sorterDeviceIcon" class="text-5xl mb-2 text-cyan-400 drop-shadow-[0_0_12px_rgba(0,240,255,0.6)]"><i class="fa-solid fa-keyboard"></i></div>
+                    <div id="sorterDeviceName" class="font-heading font-black text-xl text-white mb-1">Клавиатура</div>
+                    <div id="sorterDeviceHint" class="text-xs text-slate-400 mb-5">Передаёт буквы и команды от человека в компьютер</div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button onclick="checkSort('input')" class="neon-btn-cyan font-heading font-black py-3 px-4 rounded-xl flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                            <span id="btnBasketInput">Корзина ВВОДА</span>
+                        </button>
+                        <button onclick="checkSort('output')" class="neon-btn-magenta font-heading font-black py-3 px-4 rounded-xl flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                            <span id="btnBasketOutput">Корзина ВЫВОДА</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- МОДУЛЬ 2: КИБЕРБЕЗОПАСНОСТЬ И ЦИФРОВАЯ ГИГИЕНА -->
+        <section id="module2Section" class="cyber-hud rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-400/20 border border-emerald-400 text-emerald-300 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-cyber font-bold uppercase tracking-wider text-emerald-400" id="mod2Tag">Модуль 2 // ГОСО РК 2.1.1.1 / 2.3.1.1</span>
+                        <h3 class="font-heading font-black text-xl sm:text-2xl text-white" id="mod2Title">Кибер-Щит: Безопасность в сети и гигиена зрения</h3>
+                    </div>
+                </div>
+                <div class="bg-emerald-400/10 border border-emerald-400/40 px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-emerald-300">
+                    <i class="fa-solid fa-clock mr-1"></i> <span id="hygieneRuleBadge">Норма за ПК во 2 классе: 15–20 минут</span>
+                </div>
+            </div>
+
+            <!-- Текстовое практическое задание №2 (Кибербезопасность) -->
+            <div class="bg-slate-950/85 rounded-2xl p-5 border border-emerald-400/40 space-y-2">
+                <div class="flex items-center gap-2 text-emerald-300 font-heading font-black text-base">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span id="mod2TextPracTitle">Текстовое практическое задание №2: «Анализ цифровых угроз»</span>
+                </div>
+                <p id="mod2TextPracBody" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <strong>Задание:</strong> Прочитай каждую из 6 ситуаций ниже, выбери правильное действие («Можно» или «Нельзя») и запомни правило защиты личных данных. Проверь, соблюдаешь ли ты правило 20 минут при работе за компьютером.
+                </p>
+            </div>
+
+            <!-- Тренажёр «Кибер-Щит: Можно или Нельзя?» -->
+            <div id="safetyCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- МОДУЛЬ 3: МАСТЕРСКАЯ SCRATCH (ПОШАГОВЫЕ ТЕКСТОВЫЕ ПРАКТИКИ + ССЫЛКА НА SCRATCH + СИМУЛЯТОР) -->
+        <section id="module3Section" class="cyber-hud rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-yellow-400/20 border border-yellow-400 text-yellow-300 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-terminal"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-cyber font-bold uppercase tracking-wider text-yellow-400" id="mod3Tag">Модуль 3 // ГОСО РК 2.4.1.1 – 2.4.3.1</span>
+                        <h3 class="font-heading font-black text-xl sm:text-2xl text-white" id="mod3Title">Мастерская Scratch: Практические работы и симулятор</h3>
+                    </div>
+                </div>
+
+                <!-- Прямая кнопка перехода в официальный редактор Scratch -->
+                <a href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener noreferrer" class="neon-btn-scratch font-heading font-black px-5 py-2.5 rounded-2xl text-xs sm:text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-cat text-base"></i>
+                    <span id="btnMod3OpenScratch">Открыть официальный редактор Scratch (scratch.mit.edu)</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+
+            <!-- БЛОК ПОДРОБНЫХ ТЕКСТОВЫХ ПРАКТИЧЕСКИХ РАБОТ ПО SCRATCH -->
+            <div class="bg-slate-950/90 rounded-2xl p-5 sm:p-6 border border-yellow-400/45 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h4 class="font-heading font-black text-lg sm:text-xl text-yellow-300" id="scratchTextGuidesTitle">
+                            📘 Пошаговые практические работы для выполнения в Scratch
+                        </h4>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5" id="scratchTextGuidesSub">
+                            Открой редактор Scratch по жёлтой кнопке выше, выбери практическую работу, собери код по шагам и сохрани файл (.sb3) для отправки учителю!
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectTextPrac(1)" id="tpTab1" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-yellow-400 text-slate-950 shadow">Практика №1: Циклы</button>
+                        <button onclick="selectTextPrac(2)" id="tpTab2" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-200 border border-yellow-400/30">Практика №2: Ветвление</button>
+                        <button onclick="selectTextPrac(3)" id="tpTab3" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-200 border border-yellow-400/30">Практика №3: Координаты X/Y</button>
+                    </div>
+                </div>
+
+                <!-- Контент выбранной текстовой практической работы -->
+                <div id="scratchTextPracContent" class="space-y-4 text-xs sm:text-sm text-slate-200"></div>
+
+                <!-- Памятка по сохранению файла .sb3 из Scratch -->
+                <div class="bg-cyan-950/40 border border-cyan-400/40 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div class="text-xs sm:text-sm text-cyan-100">
+                        <strong class="text-cyan-300"><i class="fa-solid fa-floppy-disk mr-1"></i> <span id="saveSb3Title">Как сохранить готовый проект из Scratch:</span></strong>
+                        <span id="saveSb3Desc">В верхнем меню редактора Scratch нажми <b>«Файл» → «Сохранить на свой компьютер»</b>. Скачается файл с расширением <b>.sb3</b> — прикрепи его в форме сдачи домашнего задания ниже!</span>
+                    </div>
+                    <button onclick="scrollToSection('homeworkSection')" class="shrink-0 neon-btn-green font-heading font-black px-4 py-2 rounded-xl text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-upload"></i>
+                        <span id="btnGoToUpload">Загрузить .sb3 учителю</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ИНТЕРАКТИВНЫЙ МИНИ-СИМУЛЯТОР ПРЯМО НА САЙТЕ -->
+            <div class="pt-2 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h4 class="font-heading font-black text-base sm:text-lg text-cyan-300" id="simSubTitle">
+                        🕹️ Интерактивный мини-симулятор Scratch (проверка логики перед работой в редакторе)
+                    </h4>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectMission(1)" id="mBtn1" class="mission-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.4)]">Миссия 1: Цикл (4x)</button>
+                        <button onclick="selectMission(2)" id="mBtn2" class="mission-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-slate-200 border border-cyan-500/30">Миссия 2: Если-Иначе</button>
+                        <button onclick="selectMission(3)" id="mBtn3" class="mission-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-slate-200 border border-cyan-500/30">Миссия 3: Координаты X/Y</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Левая панель: Конструктор блоков Scratch -->
+                    <div class="lg:col-span-6 bg-slate-950/80 rounded-2xl p-5 border border-cyan-500/30 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-heading font-black text-base text-cyan-300" id="scratchMissionTitle">Миссия 1: Собери 4 энерго-звезды с помощью цикла</span>
+                            <span class="text-xs font-cyber font-bold px-2.5 py-1 rounded-lg bg-yellow-400/20 text-yellow-300 border border-yellow-400/40 shrink-0" id="scratchMissionGoal">Цикл «Повторить»</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300" id="scratchMissionDesc">
+                            Настрой количество повторений в блоке цикла (нужно 4), чтобы дрон-спрайт прошёл по трассе и собрал все энерго-звёзды!
+                        </p>
+
+                        <!-- Визуальные блоки Scratch -->
+                        <div id="scratchWorkspace" class="bg-[#060A14] rounded-2xl p-4 border border-dashed border-cyan-500/40 space-y-2.5 font-heading text-white text-sm"></div>
+
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="runScratchMission()" class="neon-btn-green font-heading font-black px-5 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-flag"></i>
+                                <span id="btnRunScratch">Запустить скрипт (Зелёный флажок)</span>
+                            </button>
+                            <button onclick="resetScratchStage()" title="Сбросить сцену" class="bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/30 font-bold px-4 py-2.5 rounded-xl text-sm">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Правая панель: Голографическая сцена Scratch -->
+                    <div class="lg:col-span-6 bg-slate-950/80 rounded-2xl p-5 border border-cyan-500/30 flex flex-col items-center">
+                        <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3 text-xs font-cyber font-bold">
+                            <span class="text-cyan-300"><i class="fa-solid fa-border-all mr-1"></i> <span id="stageTitleLabel">Сцена Scratch (160 × 160)</span></span>
+                            <div class="flex items-center gap-2.5">
+                                <span class="bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 px-2.5 py-1 rounded-lg">X: <b id="posX">20</b>, Y: <b id="posY">80</b></span>
+                                <span class="bg-yellow-400/15 border border-yellow-400/40 text-yellow-300 px-2.5 py-1 rounded-lg"><span id="scoreVarLabel">Очки</span>: <b id="scratchScoreVar">0</b></span>
+                            </div>
+                        </div>
+
+                        <div id="scratchStage" class="relative w-[320px] h-[320px] scratch-cyber-grid rounded-2xl border-2 border-cyan-400/60 overflow-hidden shadow-[0_0_20px_rgba(0,240,255,0.18)]">
+                            <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-fuchsia-400/50 pointer-events-none"></div>
+                            <div class="absolute inset-y-0 left-1/2 border-l border-dashed border-fuchsia-400/50 pointer-events-none"></div>
+                            <div id="stageObjects"></div>
+                            <div id="scratchSprite" class="absolute text-3xl transition-all duration-500 transform -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_0_10px_rgba(0,240,255,0.9)]" style="left: 30px; top: 160px;">
+                                🐱
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ: СДАЧА ДОМАШНЕГО ЗАДАНИЯ (ЗАГРУЗКА ФАЙЛА + ОТПРАВКА НА ПОЧТУ УЧИТЕЛЯ) -->
+        <section id="homeworkSection" class="cyber-hud-yellow rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-yellow-400/20 border border-yellow-400 text-yellow-300 flex items-center justify-center text-2xl">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-cyber font-bold uppercase tracking-wider text-yellow-400" id="hwTag">
+                            ТЕРМИНАЛ ОТПРАВКИ ДЗ // SCRATCH & ПРАКТИКА
+                        </span>
+                        <h3 class="font-heading font-black text-xl sm:text-2xl text-white" id="hwTitle">
+                            Сдача домашнего задания учителю на почту
+                        </h3>
+                    </div>
+                </div>
+                <span class="bg-yellow-400/15 border border-yellow-400/50 text-yellow-200 px-3.5 py-1.5 rounded-xl text-xs font-bold">
+                    <i class="fa-solid fa-file-code mr-1"></i> <span id="hwFormatsBadge">Поддерживаются файлы: .sb3, .png, .jpg, .pdf, .docx</span>
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Левая колонка: Данные ученика и Email учителя -->
+                <div class="lg:col-span-6 bg-slate-950/80 rounded-2xl p-5 border border-yellow-400/30 space-y-4">
+                    <div>
+                        <label id="hwLblStudent" class="block text-xs font-extrabold text-yellow-300 uppercase mb-1.5">1. Имя и Фамилия ученика *</label>
+                        <input type="text" id="hwStudentName" placeholder="Введите Имя и Фамилию" class="w-full px-4 py-2.5 rounded-xl border border-yellow-400/40 focus:border-yellow-300 focus:outline-none font-bold text-white bg-slate-900 placeholder-slate-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="hwLblClass" class="block text-xs font-extrabold text-yellow-300 uppercase mb-1.5">2. Класс *</label>
+                            <select id="hwStudentClass" class="w-full px-3.5 py-2.5 rounded-xl border border-yellow-400/40 focus:border-yellow-300 focus:outline-none font-bold text-white bg-slate-900">
+                                <option value="2 «А»">2 «А» класс</option>
+                                <option value="2 «Б»">2 «Б» класс</option>
+                                <option value="2 «В»">2 «В» класс</option>
+                                <option value="2 «Г»">2 «Г» класс</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label id="hwLblTask" class="block text-xs font-extrabold text-yellow-300 uppercase mb-1.5">3. Практическая работа *</label>
+                            <select id="hwTaskSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-yellow-400/40 focus:border-yellow-300 focus:outline-none font-bold text-white bg-slate-900">
+                                <option value="Практика №1 (Scratch: Цикл Повторить N раз)">Практика №1 (Scratch: Цикл)</option>
+                                <option value="Практика №2 (Scratch: Ветвление Если-то-иначе)">Практика №2 (Scratch: Ветвление)</option>
+                                <option value="Практика №3 (Scratch: Координаты X/Y и Очки)">Практика №3 (Scratch: Координаты X/Y)</option>
+                                <option value="Творческий проект в Scratch (.sb3)">Творческий проект Scratch (.sb3)</option>
+                                <option value="Практикум по устройствам ПК / Кибербезопасности">Практикум: Устройства ПК / Безопасность</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label id="hwLblEmail" class="block text-xs font-extrabold text-yellow-300 uppercase">4. Почта учителя (Email) *</label>
+                            <button type="button" onclick="saveTeacherEmail()" class="text-[11px] font-bold text-cyan-300 hover:underline">
+                                <i class="fa-solid fa-bookmark mr-1"></i> <span id="hwSaveEmailBtn">Запомнить почту учителя</span>
+                            </button>
+                        </div>
+                        <input type="email" id="hwTeacherEmail" placeholder="teacher.informatics@school.kz" class="w-full px-4 py-2.5 rounded-xl border border-cyan-400/40 focus:border-cyan-300 focus:outline-none font-bold text-cyan-200 bg-slate-900 placeholder-slate-500">
+                    </div>
+
+                    <div>
+                        <label id="hwLblComment" class="block text-xs font-extrabold text-slate-300 uppercase mb-1.5">5. Комментарий к работе (необязательно)</label>
+                        <input type="text" id="hwComment" placeholder="Например: Сделал проект в Scratch, добавил свой спрайт!" class="w-full px-4 py-2 rounded-xl border border-slate-700 focus:border-yellow-300 focus:outline-none text-sm text-white bg-slate-900 placeholder-slate-500">
+                    </div>
+                </div>
+
+                <!-- Правая колонка: Drag-and-drop загрузка файла и кнопки отправки -->
+                <div class="lg:col-span-6 bg-slate-950/80 rounded-2xl p-5 border border-yellow-400/30 flex flex-col justify-between space-y-4">
+                    <div>
+                        <label id="hwLblFile" class="block text-xs font-extrabold text-yellow-300 uppercase mb-2">
+                            6. Загрузи файл готового домашнего задания (.sb3, скриншот, документ)
+                        </label>
+
+                        <!-- Зона выбора/перетаскивания файла -->
+                        <div id="dropZone" onclick="document.getElementById('hwFileInput').click()" class="border-2 border-dashed border-cyan-400/50 hover:border-yellow-400 bg-[#080E1C] rounded-2xl p-6 text-center cursor-pointer transition group">
+                            <input type="file" id="hwFileInput" accept=".sb3,.sb2,.png,.jpg,.jpeg,.pdf,.doc,.docx,.zip" class="hidden" onchange="handleHomeworkFile(this.files[0])">
+                            <div id="dropZoneEmpty" class="space-y-2">
+                                <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 group-hover:text-yellow-300 group-hover:border-yellow-400 flex items-center justify-center text-2xl transition">
+                                    <i class="fa-solid fa-file-arrow-up"></i>
+                                </div>
+                                <p id="dropZoneMainText" class="font-heading font-black text-sm sm:text-base text-white">
+                                    Нажми сюда или перетащи файл проекта (.sb3)
+                                </p>
+                                <p id="dropZoneSubText" class="text-xs text-slate-400">
+                                    Максимальный размер файла: до 25 МБ (Scratch .sb3, фото экрана .png/.jpg, Word .docx)
+                                </p>
+                            </div>
+
+                            <!-- Блок отображения выбранного файла -->
+                            <div id="dropZoneSelected" class="hidden space-y-2">
+                                <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center text-2xl">
+                                    <i class="fa-solid fa-file-circle-check"></i>
+                                </div>
+                                <div id="selectedFileName" class="font-heading font-black text-sm sm:text-base text-emerald-300 break-all">
+                                    project.sb3
+                                </div>
+                                <div id="selectedFileSize" class="text-xs font-bold text-slate-300">
+                                    Размер: 124 КБ • Готов к отправке
+                                </div>
+                                <button type="button" onclick="event.stopPropagation(); clearHomeworkFile();" class="inline-flex items-center gap-1 text-xs font-bold text-rose-400 hover:underline mt-1">
+                                    <i class="fa-solid fa-trash-can"></i> <span id="btnRemoveFile">Удалить файл</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Уведомление-подсказка после нажатия отправки -->
+                    <div id="hwSendResultBox" class="hidden bg-emerald-950/70 border border-emerald-400/60 rounded-xl p-3.5 text-xs text-emerald-100 space-y-1">
+                        <div class="font-extrabold text-emerald-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span id="hwResultTitle">Карточка домашнего задания сформирована!</span>
+                        </div>
+                        <p id="hwResultDesc">
+                            Открылось окно вашей почты с готовым письмом для учителя. Не забудьте нажать «Прикрепить файл» (скрепка) в письме и выбрать ваш файл!
+                        </p>
+                    </div>
+
+                    <!-- Кнопки отправки -->
+                    <div class="space-y-2.5 pt-1">
+                        <button type="button" onclick="sendHomeworkEmail()" class="w-full neon-btn-green font-heading font-black py-3.5 px-5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span id="btnSendHwEmail">Отправить домашнее задание на почту учителя</span>
+                        </button>
+
+                        <button type="button" onclick="copyHomeworkReport()" class="w-full bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-400/40 font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-copy"></i>
+                            <span id="btnCopyHwText">Скопировать текст отчёта (для Gmail / Почты / WhatsApp)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ИТОГОВЫЙ МОДУЛЬ: КОНТРОЛЬНЫЙ ТЕСТ (12 ВОПРОСОВ) И ГОЛОГРАФИЧЕСКАЯ ГРАМОТА -->
+        <section id="module4Section" class="cyber-hud-magenta rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-fuchsia-500/20 border border-fuchsia-400 text-fuchsia-300 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-cyber font-bold uppercase tracking-wider text-fuchsia-400" id="mod4Tag">Итоговый модуль // Аттестация</span>
+                        <h3 class="font-heading font-black text-xl sm:text-2xl text-white" id="mod4Title">Контрольный тест (12 вопросов) и Грамота Кадета</h3>
+                    </div>
+                </div>
+                <div class="bg-fuchsia-500/15 border border-fuchsia-400/50 px-4 py-1.5 rounded-xl font-cyber font-bold text-sm text-fuchsia-200">
+                    <span id="quizScoreLabel">Верных ответов:</span> <span id="quizCorrectCount" class="text-yellow-300">0</span> / 12
+                </div>
+            </div>
+
+            <!-- Сетка вопросов теста -->
+            <div id="quizContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+            <!-- Блок генерации Грамоты -->
+            <div class="bg-gradient-to-r from-slate-950 via-fuchsia-950/40 to-slate-950 rounded-2xl p-6 border border-fuchsia-400/50 flex flex-col lg:flex-row items-center justify-between gap-6">
+                <div class="space-y-2 max-w-xl">
+                    <h4 class="font-heading font-black text-xl text-yellow-300" id="certBannerTitle">
+                        🏆 Голографическая Грамота Кадета КиберАкадемии
+                    </h4>
+                    <p class="text-sm text-slate-300" id="certBannerDesc">
+                        Пройди миссии портала, ответь на вопросы теста и распечатай официальную именную грамоту формата А4 (адаптирована для чистой печати на белом листе!).
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="openCertificateModal()" class="neon-btn-magenta font-heading font-black px-6 py-3.5 rounded-2xl text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-certificate"></i>
+                        <span id="btnOpenCert">Открыть и распечатать Грамоту</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- МЕТОДИЧЕСКАЯ КОПИЛКА УЧИТЕЛЯ: КАЛЕНДАРНО-ТЕМАТИЧЕСКИЙ ПЛАН С ПРАКТИКОЙ И РАЗДЕЛЬНЫМИ ЧАСАМИ (КТП) -->
+        <section id="ktpSection" class="cyber-hud rounded-3xl border-2 border-cyan-400/60 overflow-hidden shadow-2xl">
+            <div class="bg-gradient-to-r from-slate-900 via-cyan-950 to-fuchsia-950 p-5 sm:p-6 border-b border-cyan-500/40 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-cyan-400/20 border border-cyan-400 text-cyan-300 flex items-center justify-center text-2xl shrink-0">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-cyber font-bold uppercase tracking-wider text-cyan-300" id="ktpSectionTag">
+                            МЕТОДИЧЕСКАЯ КОПИЛКА УЧИТЕЛЯ // ГОСО РК
+                        </span>
+                        <h3 class="font-heading font-black text-lg sm:text-2xl text-white leading-tight" id="ktpSectionHeading">
+                            Календарно-тематический план с практическим модулем (КТП)
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="downloadKtpWord()" class="neon-btn-cyan font-heading font-black px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-file-word text-base"></i>
+                        <span id="btnDownloadWord">Скачать для MS Word (.doc)</span>
+                    </button>
+
+                    <button onclick="printKtpDocument()" class="bg-slate-900 hover:bg-slate-800 text-cyan-200 border border-cyan-400/40 font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 transition">
+                        <i class="fa-solid fa-print"></i>
+                        <span id="btnPrintKtp">Печать</span>
+                    </button>
+
+                    <button onclick="toggleKtpBody()" id="ktpToggleBtn" class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-600 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                        <span id="ktpToggleText">Свернуть</span>
+                        <i id="ktpToggleIcon" class="fa-solid fa-chevron-up"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Тело документа КТП с практикой и раздельными часами -->
+            <div id="ktpBody" class="p-6 sm:p-8 bg-white text-slate-900 space-y-6">
+                <div class="border-b-2 border-slate-200 pb-5 space-y-4">
+                    <div class="text-center font-bold text-xs sm:text-sm uppercase tracking-wide text-slate-700" id="ktpMinistry">
+                        МИНИСТЕРСТВО ПРОСВЕЩЕНИЯ РЕСПУБЛИКИ КАЗАХСТАН<br>
+                        ОБЩЕОБРАЗОВАТЕЛЬНАЯ ШКОЛА
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm pt-2">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <p class="font-extrabold text-slate-900" id="ktpConsidered">РАССМОТРЕНО</p>
+                            <p id="ktpMoText">на заседании МО учителей информатики</p>
+                            <p class="text-slate-600" id="ktpProtocol">Протокол № ___ от «___» ________ 20___ г.</p>
+                            <p class="mt-1" id="ktpMoHead">Руководитель МО _________________</p>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 md:text-right">
+                            <p class="font-extrabold text-slate-900" id="ktpApproveRight">УТВЕРЖДАЮ</p>
+                            <p id="ktpDirector">Директор школы _________________</p>
+                            <p class="mt-1 text-slate-500" id="ktpApproveDate">«___» ______________ 20___ г.</p>
+                        </div>
+                    </div>
+
+                    <div class="text-center pt-3">
+                        <h4 class="font-heading font-black text-lg sm:text-xl text-slate-900 uppercase" id="ktpDocMainTitle">
+                            КАЛЕНДАРНО-ТЕМАТИЧЕСКИЙ ПЛАН С ПРАКТИЧЕСКИМ МОДУЛЕМ
+                        </h4>
+                        <p class="font-bold text-sm sm:text-base text-cyan-800 mt-1" id="ktpDocSubTitle">
+                            по образовательному веб-порталу «КиберАкадемия Юных Изобретателей»
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm bg-slate-100 p-4 rounded-xl border border-slate-200">
+                        <div><strong id="ktpMetaSubjLbl">Предмет:</strong> <span id="ktpMetaSubj">Цифровая грамотность</span></div>
+                        <div><strong id="ktpMetaClassLbl">Класс:</strong> <span id="ktpMetaClass">2 класс</span></div>
+                        <div><strong id="ktpMetaLangLbl">Языки обучения:</strong> <span id="ktpMetaLang">Русский / Казахский (двуязычный интерактивный курс)</span></div>
+                        <div><strong id="ktpMetaVolumeLbl">Общий объём:</strong> <span id="ktpMetaVolume">11 часов (4 ч. — теория, 7 ч. — практика)</span></div>
+                    </div>
+                </div>
+
+                <!-- Таблица КТП с раздельными столбцами Практика, Всего часов, Теория, Практика (часы) -->
+                <div class="space-y-3">
+                    <h5 class="font-heading font-black text-base text-slate-900 uppercase" id="ktpTableHeading">
+                        КАЛЕНДАРНО-ТЕМАТИЧЕСКОЕ ПЛАНИРОВАНИЕ (ТЕОРИЯ + ПРАКТИКА НА ПОРТАЛЕ)
+                    </h5>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-300 shadow-sm">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-900 text-cyan-300 font-bold" id="ktpTableHeadRow"></tr>
+                            </thead>
+                            <tbody id="ktpTableBody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Перечень практических работ и критерии оценивания -->
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-2 text-xs sm:text-sm">
+                    <h5 class="font-heading font-black text-base text-slate-900 uppercase" id="ktpResultsHeading">
+                        ПЕРЕЧЕНЬ ПРАКТИЧЕСКИХ РАБОТ И КРИТЕРИИ ФОРМАТИВНОГО ОЦЕНИВАНИЯ
+                    </h5>
+                    <ul class="space-y-1.5 text-slate-700 list-disc list-inside" id="ktpResultsList">
+                        <li><strong>Практикум №1–3 (Устройства ПК):</strong> ученик безошибочно определяет назначение 6 устройств ввода и 4 устройств вывода и распределяет их по корзинам на портале (10/10 баллов).</li>
+                        <li><strong>Практикум №4 (Кибербезопасность):</strong> ученик аргументированно выбирает безопасное действие в 6 цифровых ситуациях (защита пароля, отказ от подозрительных ссылок, норма 15–20 мин за ПК).</li>
+                        <li><strong>Практические работы №5–7 (Среда Scratch):</strong> сборка 3 проектов в редакторе Scratch (цикл «Повторить N раз», ветвление «Если — то — иначе», координаты X/Y и переменная «Очки») с сохранением файла <code>.sb3</code> и отправкой учителю.</li>
+                        <li><strong>Итоговый практикум №8 (Аттестация):</strong> выполнение онлайн-теста (от 9 из 12 правильных ответов) и генерация именной Грамоты А4.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ПОДВАЛ САЙТА -->
+    <footer class="relative z-10 mt-12 border-t border-cyan-500/30 bg-[#050811] py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+            <div class="flex items-center gap-2 font-cyber font-bold text-cyan-300">
+                <span><i class="fa-solid fa-microchip"></i></span>
+                <span id="footerCopyright">КиберАкадемия // Neo-Tokyo Junior HUD</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener noreferrer" class="text-yellow-300 hover:underline font-bold">
+                    <i class="fa-solid fa-cat mr-1"></i> Scratch Editor
+                </a>
+                <button onclick="scrollToSection('homeworkSection')" class="text-emerald-300 hover:underline font-bold">
+                    <i class="fa-solid fa-paper-plane mr-1"></i> <span id="footerHwLink">Сдача ДЗ учителю</span>
+                </button>
+                <button onclick="openKtpSection()" class="text-fuchsia-300 hover:underline font-bold">
+                    <i class="fa-solid fa-file-word mr-1"></i> <span id="footerKtpLink">КТП с практикой</span>
+                </button>
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-cyan-300 hover:underline font-bold">
+                    <i class="fa-solid fa-arrow-up mr-1"></i> <span id="footerTopLink">Наверх</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО ГРАМОТЫ ВЫПУСКНИКА -->
+    <div id="certModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="cyber-hud rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-5 relative">
+            <button onclick="closeCertificateModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-cyan-300 flex items-center justify-center font-bold border border-cyan-500/40">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div id="certScreenView" class="border-4 border-cyan-400 rounded-2xl p-6 sm:p-8 bg-gradient-to-b from-[#0C152B] via-[#111936] to-[#1A1033] text-center space-y-4 shadow-[0_0_30px_rgba(0,240,255,0.2)]">
+                <div class="flex justify-center items-center gap-3 text-yellow-400 text-3xl">
+                    <i class="fa-solid fa-star"></i>
+                    <i class="fa-solid fa-trophy text-4xl text-cyan-300 drop-shadow-[0_0_10px_rgba(0,240,255,0.7)]"></i>
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <div id="certHeaderSub" class="text-xs font-cyber font-bold uppercase tracking-widest text-cyan-300">
+                    КиберАкадемия Юных Изобретателей • Цифровая грамотность
+                </div>
+                <h2 id="certMainWord" class="font-cyber font-black text-3xl sm:text-4xl text-white tracking-wider uppercase neon-text-cyan">
+                    ГРАМОТА КАДЕТА
+                </h2>
+                <p id="certAwardedTo" class="text-sm text-slate-300 font-semibold">Награждается ученик(ца)</p>
+                <div class="py-2 border-b-2 border-fuchsia-400/70 max-w-md mx-auto">
+                    <div id="certStudentName" class="font-heading font-black text-2xl sm:text-3xl text-yellow-300">
+                        Юный Изобретатель
+                    </div>
+                    <div id="certStudentClass" class="text-sm font-bold text-cyan-200 mt-1">
+                        2 «А» класс
+                    </div>
+                </div>
+                <p id="certBodyText" class="text-xs sm:text-sm text-slate-200 max-w-lg mx-auto leading-relaxed">
+                    за успешное освоение интерактивного курса по цифровой грамотности, кибербезопасности и визуальному программированию в среде Scratch!
+                </p>
+                <div class="flex justify-center gap-6 pt-2 text-xs font-extrabold">
+                    <div class="bg-slate-900/90 px-4 py-2 rounded-xl border border-yellow-400/50 text-yellow-300">
+                        <span id="certStarsLbl">Энерго-звёзды:</span> <span id="certStars">0</span> ⭐
+                    </div>
+                    <div class="bg-slate-900/90 px-4 py-2 rounded-xl border border-emerald-400/50 text-emerald-300">
+                        <span id="certQuizLbl">Итоговый тест:</span> <span id="certQuiz">0/12</span>
+                    </div>
+                </div>
+                <div class="pt-4 flex justify-between items-end text-xs text-slate-400 px-4">
+                    <div><span id="certDateLbl">Дата:</span> <span id="certDate"></span></div>
+                    <div class="text-right"><span id="certMentorLbl">Наставник:</span> <span id="certMentor" class="text-cyan-300 font-bold">🐱 Кибер-Кот Скретч</span></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="printCertificate()" class="neon-btn-cyan font-heading font-black px-6 py-3 rounded-2xl text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i>
+                    <span id="btnPrintCert">Распечатать Грамоту (А4)</span>
+                </button>
+                <button onclick="closeCertificateModal()" id="btnCloseCert" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold px-5 py-3 rounded-2xl text-sm">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- СКРЫТЫЙ КОНТЕЙНЕР ДЛЯ ЧИСТОЙ СВЕТЛОЙ ПЕЧАТИ -->
+    <div id="printArea" class="hidden"></div>
+
+    <script>
+        // ================= СОСТОЯНИЕ ПОРТАЛА (С СОХРАНЕНИЕМ В LOCALSTORAGE) =================
+        let currentLang = 'ru';
+        let stars = 0;
+        let studentName = '';
+        let studentClass = '2 «А»';
+        let currentAvatar = { emoji: '🐱', ru: 'Кибер-Кот Скретч', kz: 'Кибер-Мысық Скретч' };
+        let currentDeviceFilter = 'input';
+        let currentMission = 1;
+        let currentTextPrac = 1;
+        let sorterIndex = 0;
+        let sorterCorrect = 0;
+        let answeredQuiz = {};
+        let uploadedHomeworkFile = null;
+
+        function saveStateToLocal() {
+            try {
+                const payload = {
+                    stars,
+                    studentName,
+                    studentClass,
+                    currentAvatar,
+                    answeredQuiz,
+                    sorterCorrect
+                };
+                localStorage.setItem('cyberacademy_cadet_state', JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function loadStateFromLocal() {
+            try {
+                const raw = localStorage.getItem('cyberacademy_cadet_state');
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (typeof saved.stars === 'number') {
+                    stars = saved.stars;
+                    document.getElementById('starCount').textContent = stars;
+                }
+                if (saved.studentName) {
+                    studentName = saved.studentName;
+                    document.getElementById('studentNameInput').value = studentName;
+                    document.getElementById('hwStudentName').value = studentName;
+                }
+                if (saved.studentClass) {
+                    studentClass = saved.studentClass;
+                    document.querySelectorAll('.class-btn').forEach(b => {
+                        if (b.dataset.cls === studentClass) {
+                            b.className = 'class-btn py-2.5 rounded-xl font-heading font-black text-sm border border-cyan-400 bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.4)]';
+                        } else {
+                            b.className = 'class-btn py-2.5 rounded-xl font-heading font-black text-sm border border-cyan-500/30 bg-slate-900 text-slate-200 hover:border-cyan-400';
+                        }
+                    });
+                    document.getElementById('hwStudentClass').value = studentClass;
+                }
+                if (saved.currentAvatar && saved.currentAvatar.emoji) {
+                    currentAvatar = saved.currentAvatar;
+                    document.getElementById('heroBigAvatar').textContent = currentAvatar.emoji;
+                    document.getElementById('scratchSprite').textContent = currentAvatar.emoji;
+                    document.querySelectorAll('.avatar-btn').forEach(b => {
+                        if (b.dataset.emoji === currentAvatar.emoji) {
+                            b.className = 'avatar-btn p-2 rounded-xl border border-cyan-400 bg-cyan-400/20 text-2xl flex flex-col items-center';
+                            b.querySelector('span:last-child').className = 'text-[10px] font-bold text-cyan-200 mt-0.5';
+                        } else {
+                            b.className = 'avatar-btn p-2 rounded-xl border border-cyan-500/30 bg-slate-900 hover:border-cyan-400 text-2xl flex flex-col items-center';
+                            b.querySelector('span:last-child').className = 'text-[10px] font-bold text-slate-300 mt-0.5';
+                        }
+                    });
+                }
+                if (saved.answeredQuiz && typeof saved.answeredQuiz === 'object') {
+                    answeredQuiz = saved.answeredQuiz;
+                    let correctTotal = 0;
+                    quizData.forEach((q, idx) => {
+                        if (answeredQuiz[idx] === q.ans) correctTotal++;
+                    });
+                    document.getElementById('quizCorrectCount').textContent = correctTotal;
+                }
+                if (typeof saved.sorterCorrect === 'number') {
+                    sorterCorrect = saved.sorterCorrect;
+                    document.getElementById('sorterScore').textContent = Math.min(sorterCorrect, 10);
+                }
+            } catch (e) {}
+        }
+
+        function resetSavedProgress() {
+            stars = 0;
+            sorterCorrect = 0;
+            answeredQuiz = {};
+            document.getElementById('starCount').textContent = '0';
+            document.getElementById('sorterScore').textContent = '0';
+            document.getElementById('quizCorrectCount').textContent = '0';
+            safetyData.forEach(s => { s.solved = false; });
+            saveStateToLocal();
+            renderSafetyCards();
+            renderQuiz();
+            showToast(currentLang === 'ru' ? 'Прогресс звёзд и теста сброшен!' : 'Жұлдыздар мен тест нәтижесі нөлденді!', 'fa-rotate-left');
+        }
+
+        // ================= ДАННЫЕ: УСТРОЙСТВА ПК (10 ШТ.) =================
+        const devicesData = [
+            { id: 'kb', type: 'input', icon: 'fa-keyboard', ru: 'Клавиатура', kz: 'Пернетақта', ruDesc: 'Устройство ввода букв, цифр и команд в компьютер.', kzDesc: 'Компьютерге әріптер, сандар және командалар енгізу құрылғысы.' },
+            { id: 'mouse', type: 'input', icon: 'fa-computer-mouse', ru: 'Компьютерная мышь', kz: 'Компьютерлік тышқан', ruDesc: 'Управляет курсором на экране и помогает выбирать объекты.', kzDesc: 'Экрандағы меңзерді басқарады және нысандарды таңдауға көмектеседі.' },
+            { id: 'mic', type: 'input', icon: 'fa-microphone', ru: 'Микрофон', kz: 'Микрофон', ruDesc: 'Вводит звук и твой голос в компьютер.', kzDesc: 'Дыбыс пен дауысты компьютерге енгізеді.' },
+            { id: 'scanner', type: 'input', icon: 'fa-print', ru: 'Сканер', kz: 'Сканер', ruDesc: 'Переносит рисунок или фото с бумаги в память компьютера.', kzDesc: 'Қағаздағы суретті немесе фотоны компьютер жадына көшіреді.' },
+            { id: 'webcam', type: 'input', icon: 'fa-video', ru: 'Веб-камера', kz: 'Веб-камера', ruDesc: 'Передаёт видеоизображение для онлайн-уроков и общения.', kzDesc: 'Онлайн сабақтар мен сөйлесу үшін бейнені жеткізеді.' },
+            { id: 'tablet', type: 'input', icon: 'fa-pen-nib', ru: 'Графический планшет', kz: 'Графикалық планшет', ruDesc: 'Позволяет рисовать пером прямо на экране компьютера.', kzDesc: 'Қаламмен тікелей компьютер экранында сурет салуға мүмкіндік береді.' },
+            { id: 'monitor', type: 'output', icon: 'fa-desktop', ru: 'Монитор', kz: 'Монитор', ruDesc: 'Выводит текст, картинки и мультфильмы на экран.', kzDesc: 'Мәтінді, суреттерді және мультфильмдерді экранға шығарады.' },
+            { id: 'speakers', type: 'output', icon: 'fa-headphones', ru: 'Колонки и наушники', kz: 'Колонкалар мен құлаққап', ruDesc: 'Выводят музыку, речь и звуки из компьютера.', kzDesc: 'Компьютерден музыка, сөз және дыбыстарды шығарады.' },
+            { id: 'printer', type: 'output', icon: 'fa-file-lines', ru: 'Принтер', kz: 'Принтер', ruDesc: 'Печатает текст и рисунки из компьютера на бумагу.', kzDesc: 'Компьютердегі мәтін мен суреттерді қағазға басып шығарады.' },
+            { id: 'projector', type: 'output', icon: 'fa-chalkboard', ru: 'Проектор', kz: 'Проектор', ruDesc: 'Выводит большое изображение на классную доску или стену.', kzDesc: 'Үлкен кескінді сынып тақтасына немесе қабырғаға шығарады.' }
+        ];
+
+        // ================= ДАННЫЕ: КИБЕРБЕЗОПАСНОСТЬ (6 СИТУАЦИЙ) =================
+        const safetyData = [
+            {
+                icon: 'fa-lock',
+                ruTitle: 'Незнакомец в игре спрашивает твой домашний адрес и номер телефона.',
+                kzTitle: 'Ойында бейтаныс адам үй мекенжайың мен телефон нөміріңді сұрайды.',
+                correct: false,
+                ruExplain: 'Нельзя! Личные данные (адрес, телефон, пароли) нельзя сообщать никому в Интернете.',
+                kzExplain: 'Болмайды! Жеке деректерді (мекенжай, телефон, құпиясөз) Интернетте ешкімге айтуға болмайды.'
+            },
+            {
+                icon: 'fa-eye',
+                ruTitle: 'Ты позанимался за компьютером 20 минут и сделал зарядку для глаз.',
+                kzTitle: 'Компьютерде 20 минут жұмыс істеп, көзге арналған жаттығу жасадың.',
+                correct: true,
+                ruExplain: 'Можно и нужно! Ученикам 2 класса рекомендуется работать за ПК не более 15–20 минут подряд.',
+                kzExplain: 'Болады және керек! 2-сынып оқушыларына компьютерде 15–20 минуттан артық отырмау ұсынылады.'
+            },
+            {
+                icon: 'fa-face-smile-beam',
+                ruTitle: 'Ты вежливо общаешься в школьном чате и не пишешь грубых слов.',
+                kzTitle: 'Мектеп чатында сыпайы сөйлесіп, дөрекі сөздер жазбайсың.',
+                correct: true,
+                ruExplain: 'Можно! Соблюдение сетевого этикета делает общение добрым и безопасным.',
+                kzExplain: 'Болады! Желілік этикетті сақтау қарым-қатынасты мейірімді әрі қауіпсіз етеді.'
+            },
+            {
+                icon: 'fa-gift',
+                ruTitle: 'На сайте мигает баннер: «Нажми сюда и получи 1000 бесплатных подарков!».',
+                kzTitle: 'Сайтта «Осында басып, 1000 тегін сыйлық ал!» деген жарнама жыпылықтайды.',
+                correct: false,
+                ruExplain: 'Нельзя! Такие яркие ловушки часто ведут на вирусные или мошеннические сайты.',
+                kzExplain: 'Болмайды! Мұндай жарқын тұзақтар көбінесе вирустық немесе алаяқтық сайттарға апарады.'
+            },
+            {
+                icon: 'fa-mug-hot',
+                ruTitle: 'Ты поставил кружку с горячим чаем прямо на клавиатуру ноутбука.',
+                kzTitle: 'Ыстық шай құйылған кесені ноутбук пернетақтасының жанына қойдың.',
+                correct: false,
+                ruExplain: 'Нельзя! Жидкость может пролиться и вывести компьютер из строя.',
+                kzExplain: 'Болмайды! Сұйықтық төгіліп, компьютерді істен шығаруы мүмкін.'
+            },
+            {
+                icon: 'fa-user-shield',
+                ruTitle: 'Перед скачиванием новой программы ты спросил разрешение у родителей или учителя.',
+                kzTitle: 'Жаңа бағдарламаны жүктемес бұрын ата-анаңнан немесе мұғалімнен рұқсат сұрадың.',
+                correct: true,
+                ruExplain: 'Можно! Взрослые помогут проверить, безопасна ли программа.',
+                kzExplain: 'Болады! Ересектер бағдарламаның қауіпсіз екенін тексеруге көмектеседі.'
+            }
+        ];
+
+        // ================= ДАННЫЕ: ПОДРОБНЫЕ ТЕКСТОВЫЕ ПРАКТИКИ ПО SCRATCH =================
+        const scratchTextPractices = {
+            1: {
+                ru: {
+                    title: 'Практическая работа №1: «Космический сборщик звёзд» (Циклы в Scratch)',
+                    goal: 'Научиться заменять повторяющиеся линейные команды циклом «Повторить N раз» и менять костюмы спрайта при движении.',
+                    blocks: 'События (Когда флажок нажат) • Управление (Повторить 4 раз, Ждать 0.5 сек) • Движение (Идти 50 шагов) • Внешний вид (Следующий костюм)',
+                    steps: [
+                        'Открой редактор Scratch по кнопке «Открыть редактор Scratch» и выбери космический фон (например, Stars или Galaxy).',
+                        'Из раздела «События» перетащи на рабочую область жёлтый блок «Когда зелёный флажок нажат».',
+                        'Из раздела «Управление» прикрепи оранжевый цикл «Повторить 10 раз» и измени число 10 на 4.',
+                        'Внутрь цикла вставь синий блок «Идти 50 шагов», фиолетовый блок «Следующий костюм» и оранжевый блок «Ждать 0.5 секунд».',
+                        'Нажми зелёный флажок над сценой: спрайт должен сделать 4 плавных шага вперёд, перебирая лапками. Сохрани файл на компьютер!'
+                    ]
+                },
+                kz: {
+                    title: '№1 практикалық жұмыс: «Ғарыштық жұлдыз жинаушы» (Scratch-тегі циклдер)',
+                    goal: 'Қайталанатын сызықтық командаларды «N рет қайталау» циклімен алмастыруды және қозғалыс кезінде спрайт костюмін ауыстыруды үйрену.',
+                    blocks: 'Оқиғалар (Жалауша басылғанда) • Басқару (4 рет қайталау, 0.5 сек күту) • Қозғалыс (50 қадам жүру) • Сыртқы түрі (Келесі костюм)',
+                    steps: [
+                        '«Scratch редакторын ашу» батырмасы арқылы редакторды ашып, ғарыш фонын (Stars немесе Galaxy) таңда.',
+                        '«Оқиғалар» бөлімінен «Жасыл жалауша басылғанда» блогын жұмыс аймағына сүйреп әкел.',
+                        '«Басқару» бөлімінен «10 рет қайталау» циклін жалғап, 10 санын 4-ке өзгерт.',
+                        'Циклдің ішіне «50 қадам жүру», «Келесі костюм» және «0.5 секунд күту» блоктарын орналастыр.',
+                        'Сахна үстіндегі жасыл жалаушаны бас: спрайт 4 рет алға жылжуы тиіс. Жобаны компьютерге сақта!'
+                    ]
+                }
+            },
+            2: {
+                ru: {
+                    title: 'Практическая работа №2: «Обход метеорита» (Ветвление Если — то — иначе)',
+                    goal: 'Научиться использовать условный оператор «Если — то — иначе» и сенсор касания для обхода препятствий.',
+                    blocks: 'События (Когда флажок нажат) • Управление (Повторять всегда, Если — то — иначе) • Сенсоры (Касается цвета / спрайта) • Движение (Идти 10 шагов, Изменить Y на 60)',
+                    steps: [
+                        'Добавь на сцену второй спрайт — препятствие (например, Rocks или Ball) и поставь его справа от Кота Скретча.',
+                        'Собери скрипт для Кота: «Когда зелёный флажок нажат» → цикл «Повторять всегда».',
+                        'Внутрь цикла вставь блок ветвления «Если <...> то ... иначе ...». В шестиугольное окошко вставь голубой сенсор «Касается [Rocks]?».',
+                        'В ветку «то» (если коснулся камня) поставь блоки: «Изменить Y на 80» и «Идти 60 шагов», чтобы перепрыгнуть препятствие.',
+                        'В ветку «иначе» поставь блок «Идти 5 шагов». Запусти флажок и проверь, как герой сам перепрыгивает препятствие!'
+                    ]
+                },
+                kz: {
+                    title: '№2 практикалық жұмыс: «Метеоритті айналып өту» (Егер — онда — әйтпесе)',
+                    goal: 'Кедергілерді айналып өту үшін «Егер — онда — әйтпесе» шартты операторын және тию сенсорын қолдануды үйрену.',
+                    blocks: 'Оқиғалар (Жалауша басылғанда) • Басқару (Әрқашан қайталау, Егер — онда — әйтпесе) • Сенсорлар (Спрайтқа тисе) • Қозғалыс (10 қадам жүру, Y-ті 60-қа өзгерту)',
+                    steps: [
+                        'Сахнаға екінші спрайт — кедергі (мысалы, Rocks немесе Ball) қосып, оны Скретч мысығының оң жағына қой.',
+                        'Мысық үшін скрипт жина: «Жасыл жалауша басылғанда» → «Әрқашан қайталау» циклі.',
+                        'Цикл ішіне «Егер <...> онда ... әйтпесе ...» блогын қойып, шарт орнына «[Rocks] тисе?» сенсорын орналастыр.',
+                        '«Онда» тармағына кедергіден секіріп өту үшін «Y-ті 80-ге өзгерту» және «60 қадам жүру» блоктарын қос.',
+                        '«Әйтпесе» тармағына «5 қадам жүру» блогын қой. Жалаушаны іске қосып, кейіпкердің кедергіден секіруін тексер!'
+                    ]
+                }
+            },
+            3: {
+                ru: {
+                    title: 'Практическая работа №3: «Охота за кристаллами» (Координаты X/Y и переменная Очки)',
+                    goal: 'Научиться перемещать спрайт по координатам X и Y и вести подсчёт баллов с помощью переменной «Очки».',
+                    blocks: 'Переменные (Создать переменную Очки, Задать Очки значение 0, Изменить Очки на 10) • Движение (Перейти в X: ... Y: ...) • Внешний вид (Сказать «Победа!» 2 сек)',
+                    steps: [
+                        'Открой оранжевый раздел «Переменные», нажми «Создать переменную» и введи имя «Очки».',
+                        'В начале скрипта («Когда флажок нажат») поставь блок «Задать [Очки] значение 0» и отправь героя в старт: «Перейти в X: -150 Y: -100».',
+                        'Добавь на сцену спрайт Кристалла (Crystal) в точку X: 140, Y: 100.',
+                        'Запрограммируй движение героя в точку кристалла («Плыть 1 сек в точку X: 140 Y: 100»), затем добавь блок «Изменить [Очки] на 10» и «Сказать Ура! Кристалл найден! 2 сек».',
+                        'Запусти скрипт, убедись, что счётчик «Очки» стал равен 10, сохрани файл .sb3 и загрузи его в форме ниже!'
+                    ]
+                },
+                kz: {
+                    title: '№3 практикалық жұмыс: «Кристалдарды жинау» (X/Y координаталары және Ұпайлар айнымалысы)',
+                    goal: 'Спрайтты X және Y координаталары бойынша жылжытуды және «Ұпайлар» айнымалысымен балл санауды үйрену.',
+                    blocks: 'Айнымалылар (Ұпайлар айнымалысын құру, 0 мәнін беру, 10-ға өзгерту) • Қозғалыс (X: ... Y: ... нүктесіне өту) • Сыртқы түрі («Жеңіс!» деп 2 сек айту)',
+                    steps: [
+                        '«Айнымалылар» бөлімін ашып, «Айнымалы құру» батырмасын бас және «Ұпайлар» атауын енгіз.',
+                        'Скрипт басында («Жалауша басылғанда») «[Ұпайлар] мәнін 0-ге орнату» және «X: -150 Y: -100 нүктесіне өту» блоктарын қой.',
+                        'Сахнаға Кристалл (Crystal) спрайтын X: 140, Y: 100 нүктесіне орналастыр.',
+                        'Кейіпкердің кристалға жетуін («1 сек ішінде X: 140 Y: 100 нүктесіне жүзу»), содан кейін «[Ұпайлар] айнымалысын 10-ға өзгерту» блогын қос.',
+                        'Скриптті іске қос, «Ұпайлар» 10-ға тең болғанын тексер, .sb3 файлын сақтап, төмендегі формаға жүкте!'
+                    ]
+                }
+            }
+        };
+
+        // ================= ДАННЫЕ: КОНТРОЛЬНЫЙ ТЕСТ (12 ВОПРОСОВ) =================
+        const quizData = [
+            { ruQ: '1. Какое устройство служит для ввода текста в компьютер?', kzQ: '1. Компьютерге мәтін енгізуге арналған құрылғы қайсы?', optsRu: ['Клавиатура', 'Монитор', 'Принтер'], optsKz: ['Пернетақта', 'Монитор', 'Принтер'], ans: 0 },
+            { ruQ: '2. К какой группе устройств относится монитор?', kzQ: '2. Монитор қай құрылғылар тобына жатады?', optsRu: ['Устройство ввода', 'Устройство вывода', 'Устройство хранения'], optsKz: ['Енгізу құрылғысы', 'Шығару құрылғысы', 'Сақтау құрылғысы'], ans: 1 },
+            { ruQ: '3. Сколько минут подряд можно работать за ПК во 2 классе?', kzQ: '3. 2-сыныпта компьютерде үздіксіз неше минут жұмыс істеуге болады?', optsRu: ['15–20 минут', '60 минут', '2 часа'], optsKz: ['15–20 минут', '60 минут', '2 сағат'], ans: 0 },
+            { ruQ: '4. Как называется герой-исполнитель в среде Scratch?', kzQ: '4. Scratch ортасындағы кейіпкер-орындаушы қалай аталады?', optsRu: ['Спрайт', 'Пиксель', 'Браузер'], optsKz: ['Спрайт', 'Пиксель', 'Браузер'], ans: 0 },
+            { ruQ: '5. Какой блок Scratch повторяет команды несколько раз?', kzQ: '5. Scratch-те командаларды бірнеше рет қайталайтын блок қайсы?', optsRu: ['Повторить N раз', 'Сказать Привет', 'Остановить всё'], optsKz: ['N рет қайталау', 'Сәлем деп айту', 'Барлығын тоқтату'], ans: 0 },
+            { ruQ: '6. Какое расширение имеет файл проекта, сохранённый из Scratch?', kzQ: '6. Scratch-тен сақталған жоба файлының кеңейтімі қандай?', optsRu: ['.sb3', '.mp3', '.txt'], optsKz: ['.sb3', '.mp3', '.txt'], ans: 0 },
+            { ruQ: '7. Какое устройство переносит рисунок с бумаги в компьютер?', kzQ: '7. Қағаздағы суретті компьютерге көшіретін құрылғы?', optsRu: ['Сканер', 'Колонки', 'Проектор'], optsKz: ['Сканер', 'Колонкалар', 'Проектор'], ans: 0 },
+            { ruQ: '8. Что нужно сделать, если в сети пишет незнакомец?', kzQ: '8. Желіде бейтаныс адам жазса не істеу керек?', optsRu: ['Рассказать родителям', 'Назвать свой адрес', 'Отправить фото'], optsKz: ['Ата-анаға айту', 'Үй мекенжайын жазу', 'Фото жіберу'], ans: 0 },
+            { ruQ: '9. Какая координата в Scratch отвечает за движение влево и вправо?', kzQ: '9. Scratch-те солға және оңға қозғалысқа қай координата жауап береді?', optsRu: ['Координата X', 'Координата Y', 'Переменная Звук'], optsKz: ['X координатасы', 'Y координатасы', 'Дыбыс айнымалысы'], ans: 0 },
+            { ruQ: '10. Какой блок используется для ветвления (выбора действия)?', kzQ: '10. Тармақталу (әрекетті таңдау) үшін қай блок қолданылады?', optsRu: ['Если — то — иначе', 'Ждать 1 секунду', 'Следующий костюм'], optsKz: ['Егер — онда — әйтпесе', '1 секунд күту', 'Келесі костюм'], ans: 0 },
+            { ruQ: '11. Для чего в игре Scratch используют переменную «Очки»?', kzQ: '11. Scratch ойынында «Ұпайлар» айнымалысы не үшін қолданылады?', optsRu: ['Для подсчёта набранных баллов', 'Для смены цвета фона', 'Для выключения ПК'], optsKz: ['Жиналған ұпайларды санау үшін', 'Фон түсін өзгерту үшін', 'ДК өшіру үшін'], ans: 0 },
+            { ruQ: '12. Какое устройство выводит звук из компьютера?', kzQ: '12. Компьютерден дыбыс шығаратын құрылғы қайсы?', optsRu: ['Наушники и колонки', 'Микрофон', 'Мышь'], optsKz: ['Құлаққап пен колонкалар', 'Микрофон', 'Тышқан'], ans: 0 }
+        ];
+
+        // ================= ДАННЫЕ: ТАБЛИЦА КТП С ОТДЕЛЬНЫМ СТОЛБЦОМ ПРАКТИКИ И РАЗДЕЛЬНЫМИ ЧАСАМИ (11 = 4 + 7) =================
+        const ktpRowsData = [
+            {
+                num: '1',
+                modRu: 'Вводный модуль. Визитка кадета',
+                modKz: 'Кіріспе модуль. Кадет визиткасы',
+                topicRu: 'Знакомство с КиберАкадемией. Персонализация рабочего пространства.',
+                topicKz: 'КиберАкадемиямен танысу. Жұмыс кеңістігін баптау.',
+                goalRu: '2.1.1.1 — соблюдать правила техники безопасности и гигиены при работе с цифровыми устройствами.',
+                goalKz: '2.1.1.1 — цифрлық құрылғылармен жұмыс істеу кезінде қауіпсіздік техникасы мен гигиена ережелерін сақтау.',
+                pracRu: 'Практикум №1: Регистрация в «Визитке ученика», выбор класса, кибер-аватара и языка интерфейса (RU/KZ).',
+                pracKz: '№1 практикум: «Оқушы визиткасында» тіркелу, сыныпты, кибер-аватарды және тілді (RU/KZ) таңдау.',
+                totalHours: 1,
+                theoryHours: 0.5,
+                pracHours: 0.5
+            },
+            {
+                num: '2',
+                modRu: 'Модуль 1. Архитектура ПК',
+                modKz: '1-модуль. ДК архитектурасы',
+                topicRu: 'Устройства ввода информации (клавиатура, мышь, микрофон, сканер, веб-камера, графпланшет).',
+                topicKz: 'Ақпаратты енгізу құрылғылары (пернетақта, тышқан, микрофон, сканер, веб-камера, графпланшет).',
+                goalRu: '2.1.2.1 — различать основные устройства компьютера и объяснять их назначение.',
+                goalKz: '2.1.2.1 — компьютердің негізгі құрылғыларын ажырату және олардың қызметін түсіндіру.',
+                pracRu: 'Практикум №2: Изучение 6 карточек устройств ввода на портале, прослушивание встроенных аудиосправок.',
+                pracKz: '№2 практикум: Порталдағы 6 енгізу құрылғысының карточкаларын зерттеу, аудиоанықтамаларды тыңдау.',
+                totalHours: 1,
+                theoryHours: 0.5,
+                pracHours: 0.5
+            },
+            {
+                num: '3',
+                modRu: 'Модуль 1. Архитектура ПК',
+                modKz: '1-модуль. ДК архитектурасы',
+                topicRu: 'Устройства вывода информации (монитор, колонки/наушники, принтер, проектор).',
+                topicKz: 'Ақпаратты шығару құрылғылары (монитор, колонкалар/құлаққап, принтер, проектор).',
+                goalRu: '2.1.2.1 — классифицировать устройства компьютера на группы ввода и вывода.',
+                goalKz: '2.1.2.1 — компьютер құрылғыларын енгізу және шығару топтарына жіктеу.',
+                pracRu: 'Практикум №3: Выполнение тренажёра-сортировщика «Распредели по корзинам» (классификация 10 устройств без ошибок).',
+                pracKz: '№3 практикум: «Себеттерге бөліп сал» тренажерін орындау (10 құрылғыны қатесіз жіктеу).',
+                totalHours: 1,
+                theoryHours: 0.5,
+                pracHours: 0.5
+            },
+            {
+                num: '4',
+                modRu: 'Модуль 2. Кибербезопасность',
+                modKz: '2-модуль. Киберқауіпсіздік',
+                topicRu: 'Правила безопасного поведения в сети и цифровой этикет. Защита личных данных.',
+                topicKz: 'Желідегі қауіпсіз мінез-құлық ережелері және цифрлық этикет. Жеке деректерді қорғау.',
+                goalRu: '2.3.1.1 — определять риски при работе в сети Интернет и соблюдать правила сетевого этикета.',
+                goalKz: '2.3.1.1 — Интернет желісінде жұмыс істеу кезіндегі тәуекелдерді анықтау және желілік этикет ережелерін сақтау.',
+                pracRu: 'Практикум №4: Решение 6 ситуационных кейсов в симуляторе «Можно или Нельзя?» (фишинг, пароли, норма 15–20 мин).',
+                pracKz: '№4 практикум: «Болады ма, болмайды ма?» симуляторында 6 жағдаяттық кейсті шешу.',
+                totalHours: 1,
+                theoryHours: 0.5,
+                pracHours: 0.5
+            },
+            {
+                num: '5',
+                modRu: 'Модуль 3. Мастерская Scratch',
+                modKz: '3-модуль. Scratch шеберханасы',
+                topicRu: 'Спрайты и костюмы. Линейные и циклические алгоритмы (блок «Повторить N раз»).',
+                topicKz: 'Спрайттар мен костюмдер. Сызықтық және циклдік алгоритмдер («N рет қайталау» блогы).',
+                goalRu: '2.4.1.1 — реализовывать циклический алгоритм в игровой среде программирования.',
+                goalKz: '2.4.1.1 — ойын бағдарламалау ортасында циклдік алгоритмді жүзеге асыру.',
+                pracRu: 'Практическая работа №5 (Практика №1 в Scratch): Переход на scratch.mit.edu, сборка цикла «Повторить 4 раз», сохранение .sb3 и отправка учителю.',
+                pracKz: '№5 практикалық жұмыс (Scratch №1 практика): scratch.mit.edu сайтына өту, «4 рет қайталау» циклін құру, .sb3 сақтап мұғалімге жіберу.',
+                totalHours: 2,
+                theoryHours: 0.5,
+                pracHours: 1.5
+            },
+            {
+                num: '6',
+                modRu: 'Модуль 3. Мастерская Scratch',
+                modKz: '3-модуль. Scratch шеберханасы',
+                topicRu: 'Алгоритмы с ветвлением. Условный оператор «Если — то — иначе» и сенсоры.',
+                topicKz: 'Тармақталған алгоритмдер. «Егер — онда — әйтпесе» шартты операторы және сенсорлар.',
+                goalRu: '2.4.2.1 — использовать ветвление для принятия решений исполнителем при встрече с препятствием.',
+                goalKz: '2.4.2.1 — кедергіге кездескенде орындаушының шешім қабылдауы үшін тармақталуды қолдану.',
+                pracRu: 'Практическая работа №6 (Практика №2 в Scratch): Программирование обхода метеорита по сенсору с блоком «Если — то — иначе», загрузка .sb3.',
+                pracKz: '№6 практикалық жұмыс (Scratch №2 практика): «Егер — онда — әйтпесе» блогымен метеоритті айналып өтуді бағдарламалау, .sb3 жүктеу.',
+                totalHours: 2,
+                theoryHours: 0.5,
+                pracHours: 1.5
+            },
+            {
+                num: '7',
+                modRu: 'Модуль 3. Мастерская Scratch',
+                modKz: '3-модуль. Scratch шеберханасы',
+                topicRu: 'Координатная плоскость сцены (X и Y) и работа с переменными («Очки»).',
+                topicKz: 'Сахнаның координаталық жазықтығы (X және Y) және айнымалылармен («Ұпайлар») жұмыс.',
+                goalRu: '2.4.3.1 — управлять перемещением спрайта по координатам и вести подсчёт игровых очков.',
+                goalKz: '2.4.3.1 — спрайттың координаталар бойынша қозғалысын басқару және ойын ұпайларын есептеу.',
+                pracRu: 'Практическая работа №7 (Практика №3 в Scratch): Позиционирование по координатам X/Y, создание переменной «Очки», отправка .sb3 на почту учителя.',
+                pracKz: '№7 практикалық жұмыс (Scratch №3 практика): X/Y координаталары, «Ұпайлар» айнымалысын құру, .sb3 файлын мұғалім поштасына жіберу.',
+                totalHours: 2,
+                theoryHours: 0.5,
+                pracHours: 1.5
+            },
+            {
+                num: '8',
+                modRu: 'Итоговый модуль. Контроль и рефлексия',
+                modKz: 'Қорытынды модуль. Бақылау және рефлексия',
+                topicRu: 'Обобщение знаний по цифровой грамотности и Scratch. Итоговая аттестация.',
+                topicKz: 'Цифрлық сауаттылық және Scratch бойынша білімді жинақтау. Қорытынды аттестаттау.',
+                goalRu: '2.1.2.1, 2.3.1.1, 2.4.2.1 — демонстрация комплексных знаний по всем разделам курса.',
+                goalKz: '2.1.2.1, 2.3.1.1, 2.4.2.1 — курстың барлық бөлімдері бойынша кешенді білімді көрсету.',
+                pracRu: 'Итоговый практикум №8: Прохождение онлайн-теста (12 вопросов), генерация и печать именной Грамоты (А4).',
+                pracKz: '№8 қорытынды практикум: Онлайн-тесттен өту (12 сұрақ), атаулы Мадақтаманы (А4) басып шығару.',
+                totalHours: 1,
+                theoryHours: 0.5,
+                pracHours: 0.5
+            }
+        ];
+
+        function formatNumComma(n) {
+            return String(n).replace('.', ',');
+        }
+
+        // ================= УТИЛИТЫ УВЕДОМЛЕНИЙ И ЗВЁЗД =================
+        function showToast(msg, iconClass = 'fa-bolt') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = msg;
+            document.getElementById('toastIcon').innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
+            box.classList.remove('hidden');
+            setTimeout(() => {
+                box.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => box.classList.add('hidden'), 300);
+            }, 3400);
+        }
+
+        function addStars(amount, reason) {
+            stars += amount;
+            document.getElementById('starCount').textContent = stars;
+            saveStateToLocal();
+            showToast(`+${amount} ⭐ ${reason}`, 'fa-star');
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ================= ВИЗИТКА КАДЕТА (СИНХРОНИЗАЦИЯ С ФОРМОЙ ДЗ И LOCALSTORAGE) =================
+        function updateProfile() {
+            studentName = document.getElementById('studentNameInput').value.trim();
+            const hwNameInput = document.getElementById('hwStudentName');
+            if (hwNameInput && studentName) {
+                hwNameInput.value = studentName;
+            }
+            saveStateToLocal();
+        }
+
+        function selectClass(cls, btn) {
+            studentClass = cls;
+            document.querySelectorAll('.class-btn').forEach(b => {
+                b.className = 'class-btn py-2.5 rounded-xl font-heading font-black text-sm border border-cyan-500/30 bg-slate-900 text-slate-200 hover:border-cyan-400';
+            });
+            btn.className = 'class-btn py-2.5 rounded-xl font-heading font-black text-sm border border-cyan-400 bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.4)]';
+            const hwClassSelect = document.getElementById('hwStudentClass');
+            if (hwClassSelect) hwClassSelect.value = cls;
+            saveStateToLocal();
+            showToast(currentLang === 'ru' ? `Отряд назначен: ${cls}` : `Жасақ тағайындалды: ${cls}`, 'fa-user-astronaut');
+        }
+
+        function selectAvatar(emoji, nameRu, nameKz, btn) {
+            currentAvatar = { emoji, ru: nameRu, kz: nameKz };
+            document.querySelectorAll('.avatar-btn').forEach(b => {
+                b.className = 'avatar-btn p-2 rounded-xl border border-cyan-500/30 bg-slate-900 hover:border-cyan-400 text-2xl flex flex-col items-center';
+                b.querySelector('span:last-child').className = 'text-[10px] font-bold text-slate-300 mt-0.5';
+            });
+            btn.className = 'avatar-btn p-2 rounded-xl border border-cyan-400 bg-cyan-400/20 text-2xl flex flex-col items-center';
+            btn.querySelector('span:last-child').className = 'text-[10px] font-bold text-cyan-200 mt-0.5';
+
+            document.getElementById('heroBigAvatar').textContent = emoji;
+            document.getElementById('heroHelperLabel').textContent = currentLang === 'ru' ? nameRu : nameKz;
+            document.getElementById('scratchSprite').textContent = emoji;
+            saveStateToLocal();
+            showToast(currentLang === 'ru' ? `Кибер-наставник: ${nameRu}` : `Кибер-тәлімгер: ${nameKz}`, 'fa-robot');
+        }
+
+        // ================= МОДУЛЬ 1: КАРТОЧКИ УСТРОЙСТВ И ОЗВУЧКА =================
+        function filterDevices(type) {
+            currentDeviceFilter = type;
+            const inBtn = document.getElementById('tabInputBtn');
+            const outBtn = document.getElementById('tabOutputBtn');
+            if (type === 'input') {
+                inBtn.className = 'px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.4)]';
+                outBtn.className = 'px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-900 text-slate-200 border border-cyan-500/30 hover:border-fuchsia-400';
+            } else {
+                outBtn.className = 'px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-fuchsia-500 text-white shadow-[0_0_12px_rgba(217,70,239,0.4)]';
+                inBtn.className = 'px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-900 text-slate-200 border border-cyan-500/30 hover:border-cyan-400';
+            }
+            renderDevices();
+        }
+
+        function speakText(text) {
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(text);
+                    utter.lang = currentLang === 'ru' ? 'ru-RU' : 'kk-KZ';
+                    utter.rate = 0.95;
+                    window.speechSynthesis.speak(utter);
+                }
+            } catch (e) {
+                console.warn('Speech error:', e);
+            }
+        }
+
+        function renderDevices() {
+            const grid = document.getElementById('devicesGrid');
+            const filtered = devicesData.filter(d => d.type === currentDeviceFilter);
+            grid.innerHTML = filtered.map(d => {
+                const title = currentLang === 'ru' ? d.ru : d.kz;
+                const desc = currentLang === 'ru' ? d.ruDesc : d.kzDesc;
+                const badge = d.type === 'input'
+                    ? (currentLang === 'ru' ? 'УСТРОЙСТВО ВВОДА' : 'ЕНГІЗУ ҚҰРЫЛҒЫСЫ')
+                    : (currentLang === 'ru' ? 'УСТРОЙСТВО ВЫВОДА' : 'ШЫҒАРУ ҚҰРЫЛҒЫСЫ');
+                const badgeColor = d.type === 'input'
+                    ? 'bg-cyan-400/15 text-cyan-300 border border-cyan-400/40'
+                    : 'bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/40';
+                const safeText = `${title}. ${desc}`.replace(/'/g, "\\'");
+                return `
+                    <div class="bg-[#0B1222] rounded-2xl p-4 border border-cyan-500/30 hover:border-cyan-300 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="w-11 h-11 rounded-xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center text-xl">
+                                    <i class="fa-solid ${d.icon}"></i>
+                                </div>
+                                <span class="text-[10px] font-cyber font-bold px-2.5 py-1 rounded-full ${badgeColor}">${badge}</span>
+                            </div>
+                            <h5 class="font-heading font-black text-base text-white mb-1">${title}</h5>
+                            <p class="text-xs text-slate-300 leading-relaxed">${desc}</p>
+                        </div>
+                        <button onclick="speakText('${safeText}')" class="mt-4 w-full py-2 rounded-xl bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/40 text-cyan-300 font-bold text-xs flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>${currentLang === 'ru' ? 'Голосовая справка' : 'Дауыстық анықтама'}</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ================= МОДУЛЬ 1: СОРТИРОВЩИК ПО КОРЗИНАМ =================
+        function updateSorterCard() {
+            const item = devicesData[sorterIndex % devicesData.length];
+            document.getElementById('sorterDeviceIcon').innerHTML = `<i class="fa-solid ${item.icon}"></i>`;
+            document.getElementById('sorterDeviceName').textContent = currentLang === 'ru' ? item.ru : item.kz;
+            document.getElementById('sorterDeviceHint').textContent = currentLang === 'ru' ? item.ruDesc : item.kzDesc;
+        }
+
+        function checkSort(chosenType) {
+            const item = devicesData[sorterIndex % devicesData.length];
+            if (item.type === chosenType) {
+                sorterCorrect++;
+                document.getElementById('sorterScore').textContent = Math.min(sorterCorrect, 10);
+                addStars(1, currentLang === 'ru' ? 'Верная корзина!' : 'Дұрыс себет!');
+                if (sorterCorrect === 10 && typeof confetti === 'function') {
+                    confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+                }
+            } else {
+                showToast(currentLang === 'ru' ? 'Ошибка! Попробуй другую корзину.' : 'Қате! Басқа себетті таңда.', 'fa-triangle-exclamation');
+            }
+            sorterIndex++;
+            updateSorterCard();
+        }
+
+        // ================= МОДУЛЬ 2: КИБЕР-ЩИТ =================
+        function renderSafetyCards() {
+            const grid = document.getElementById('safetyCardsGrid');
+            grid.innerHTML = safetyData.map((item, idx) => {
+                const title = currentLang === 'ru' ? item.ruTitle : item.kzTitle;
+                return `
+                    <div class="bg-[#0B1222] rounded-2xl p-5 border border-emerald-500/30 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-400/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-lg">
+                                <i class="fa-solid ${item.icon}"></i>
+                            </div>
+                            <p class="font-bold text-sm text-slate-100 leading-snug">${title}</p>
+                        </div>
+                        <div id="safetyFeedback_${idx}" class="text-xs font-semibold hidden p-2.5 rounded-xl"></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="answerSafety(${idx}, true)" class="py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+                                👍 ${currentLang === 'ru' ? 'Можно' : 'Болады'}
+                            </button>
+                            <button onclick="answerSafety(${idx}, false)" class="py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs transition">
+                                🛑 ${currentLang === 'ru' ? 'Нельзя' : 'Болмайды'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerSafety(idx, userChoice) {
+            const item = safetyData[idx];
+            const fb = document.getElementById(`safetyFeedback_${idx}`);
+            const explain = currentLang === 'ru' ? item.ruExplain : item.kzExplain;
+            fb.classList.remove('hidden');
+            if (userChoice === item.correct) {
+                fb.className = 'text-xs font-bold p-2.5 rounded-xl bg-emerald-950/80 text-emerald-200 border border-emerald-400/50';
+                fb.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> ${explain}`;
+                if (!item.solved) {
+                    item.solved = true;
+                    addStars(1, currentLang === 'ru' ? 'Кибер-Щит усилен!' : 'Кибер-Қалқан күшейтілді!');
+                }
+            } else {
+                fb.className = 'text-xs font-bold p-2.5 rounded-xl bg-rose-950/80 text-rose-200 border border-rose-400/50';
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-400 mr-1"></i> ${explain}`;
+            }
+        }
+
+        // ================= МОДУЛЬ 3: ПОШАГОВЫЕ ТЕКСТОВЫЕ ПРАКТИКИ ПО SCRATCH =================
+        function selectTextPrac(num) {
+            currentTextPrac = num;
+            [1, 2, 3].forEach(i => {
+                const btn = document.getElementById(`tpTab${i}`);
+                btn.className = i === num
+                    ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-yellow-400 text-slate-950 shadow'
+                    : 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-200 border border-yellow-400/30';
+            });
+            renderTextPrac();
+        }
+
+        function renderTextPrac() {
+            const data = scratchTextPractices[currentTextPrac][currentLang];
+            const container = document.getElementById('scratchTextPracContent');
+            const goalLbl = currentLang === 'ru' ? 'Цель работы:' : 'Жұмыс мақсаты:';
+            const blocksLbl = currentLang === 'ru' ? 'Необходимые блоки Scratch:' : 'Қажетті Scratch блоктары:';
+            const stepsLbl = currentLang === 'ru' ? 'Пошаговый алгоритм выполнения:' : 'Орындаудың қадамдық алгоритмі:';
+
+            container.innerHTML = `
+                <div class="bg-[#080E1C] rounded-xl p-4 border border-yellow-400/30 space-y-3">
+                    <h5 class="font-heading font-black text-base text-white">${data.title}</h5>
+                    <p><strong class="text-yellow-300">${goalLbl}</strong> ${data.goal}</p>
+                    <p class="bg-slate-900/90 p-2.5 rounded-lg border border-cyan-500/30 text-cyan-200">
+                        <strong class="text-cyan-400">${blocksLbl}</strong> ${data.blocks}
+                    </p>
+                    <div>
+                        <p class="font-extrabold text-yellow-300 mb-1.5">${stepsLbl}</p>
+                        <ol class="space-y-1.5 list-decimal list-inside text-slate-200">
+                            ${data.steps.map(s => `<li class="leading-relaxed">${s}</li>`).join('')}
+                        </ol>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ================= МОДУЛЬ 3: ИНТЕРАКТИВНЫЙ МИНИ-СИМУЛЯТОР SCRATCH =================
+        function selectMission(m) {
+            currentMission = m;
+            [1, 2, 3].forEach(num => {
+                const btn = document.getElementById(`mBtn${num}`);
+                btn.className = num === m
+                    ? 'mission-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(0,240,255,0.4)]'
+                    : 'mission-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-900 text-slate-200 border border-cyan-500/30';
+            });
+            resetScratchStage();
+        }
+
+        function resetScratchStage() {
+            const sprite = document.getElementById('scratchSprite');
+            const objs = document.getElementById('stageObjects');
+            document.getElementById('scratchScoreVar').textContent = '0';
+
+            if (currentMission === 1) {
+                document.getElementById('scratchMissionTitle').textContent = currentLang === 'ru'
+                    ? 'Миссия 1: Собери 4 энерго-звезды с помощью цикла'
+                    : '1-миссия: Цикл көмегімен 4 энерго-жұлдызды жина';
+                document.getElementById('scratchMissionGoal').textContent = currentLang === 'ru' ? 'Цикл «Повторить 4»' : '«4 рет қайталау» циклі';
+                document.getElementById('scratchMissionDesc').textContent = currentLang === 'ru'
+                    ? 'Настрой количество повторений в блоке цикла (нужно 4), чтобы герой прошёл трассу и собрал все энерго-звёзды!'
+                    : 'Кейіпкер жолдан өтіп, барлық 4 энерго-жұлдызды жинауы үшін қайталау санын (4) таңда!';
+                document.getElementById('scratchWorkspace').innerHTML = currentLang === 'ru' ? `
+                    <div class="scratch-block bg-amber-500 text-slate-950 font-black px-4 py-2.5">🚩 Когда зелёный флажок нажат</div>
+                    <div class="scratch-block bg-orange-600 p-3 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <span>Повторить</span>
+                            <select id="m1Repeats" class="bg-slate-950 text-cyan-300 border border-cyan-400 font-black px-2.5 py-1 rounded-lg">
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4" selected>4</option>
+                            </select>
+                            <span>раз</span>
+                        </div>
+                        <div class="scratch-block bg-cyan-600 px-3.5 py-2 ml-4">Идти 30 шагов по X и собрать звезду</div>
+                    </div>
+                ` : `
+                    <div class="scratch-block bg-amber-500 text-slate-950 font-black px-4 py-2.5">🚩 Жасыл жалауша басылғанда</div>
+                    <div class="scratch-block bg-orange-600 p-3 space-y-2">
+                        <div class="flex items-center gap-2">
+                            <select id="m1Repeats" class="bg-slate-950 text-cyan-300 border border-cyan-400 font-black px-2.5 py-1 rounded-lg">
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4" selected>4</option>
+                            </select>
+                            <span>рет қайталау</span>
+                        </div>
+                        <div class="scratch-block bg-cyan-600 px-3.5 py-2 ml-4">X бойынша 30 қадам жүріп, жұлдызды алу</div>
+                    </div>
+                `;
+                sprite.style.left = '30px';
+                sprite.style.top = '160px';
+                updateCoordsDisplay(15, 80);
+                objs.innerHTML = `
+                    <div id="starM1_1" class="absolute text-xl transition-opacity" style="left: 90px; top: 148px;">⭐</div>
+                    <div id="starM1_2" class="absolute text-xl transition-opacity" style="left: 150px; top: 148px;">⭐</div>
+                    <div id="starM1_3" class="absolute text-xl transition-opacity" style="left: 210px; top: 148px;">⭐</div>
+                    <div id="starM1_4" class="absolute text-xl transition-opacity" style="left: 270px; top: 148px;">⭐</div>
+                `;
+            } else if (currentMission === 2) {
+                document.getElementById('scratchMissionTitle').textContent = currentLang === 'ru'
+                    ? 'Миссия 2: Обход метеорита по условию «Если — Иначе»'
+                    : '2-миссия: «Егер — Әйтпесе» шартымен метеоритті айналып өту';
+                document.getElementById('scratchMissionGoal').textContent = currentLang === 'ru' ? 'Ветвление «Если»' : '«Егер» тармақталуы';
+                document.getElementById('scratchMissionDesc').textContent = currentLang === 'ru'
+                    ? 'Впереди космический метеорит! Выбери действие в ветке «Если касается метеорита», чтобы обойти его сверху.'
+                    : 'Алда ғарыш метеориті! Оны жоғарыдан айналып өту үшін «Егер метеоритке тисе» тармағындағы әрекетті таңда.';
+                document.getElementById('scratchWorkspace').innerHTML = currentLang === 'ru' ? `
+                    <div class="scratch-block bg-amber-500 text-slate-950 font-black px-4 py-2.5">🚩 Когда зелёный флажок нажат</div>
+                    <div class="scratch-block bg-fuchsia-700 p-3 space-y-2">
+                        <div>Если <span class="bg-cyan-500 text-slate-950 px-2 py-0.5 rounded text-xs font-black">касается Метеорита?</span> то</div>
+                        <div class="ml-4">
+                            <select id="m2Action" class="bg-slate-950 text-cyan-300 font-bold px-3 py-1.5 rounded-lg border border-cyan-400 max-w-full">
+                                <option value="dodge">Обойти сверху (Y + 40) и лететь вперёд</option>
+                                <option value="stop">Остановить двигатели</option>
+                            </select>
+                        </div>
+                        <div>Иначе</div>
+                        <div class="scratch-block bg-cyan-600 px-3.5 py-2 ml-4">Лететь вперёд</div>
+                    </div>
+                ` : `
+                    <div class="scratch-block bg-amber-500 text-slate-950 font-black px-4 py-2.5">🚩 Жасыл жалауша басылғанда</div>
+                    <div class="scratch-block bg-fuchsia-700 p-3 space-y-2">
+                        <div>Егер <span class="bg-cyan-500 text-slate-950 px-2 py-0.5 rounded text-xs font-black">Метеоритке тисе?</span> онда</div>
+                        <div class="ml-4">
+                            <select id="m2Action" class="bg-slate-950 text-cyan-300 font-bold px-3 py-1.5 rounded-lg border border-cyan-400 max-w-full">
+                                <option value="dodge">Жоғарыдан айналып (Y + 40) алға ұшу</option>
+                                <option value="stop">Қозғалтқышты тоқтату</option>
+                            </select>
+                        </div>
+                        <div>Әйтпесе</div>
+                        <div class="scratch-block bg-cyan-600 px-3.5 py-2 ml-4">Алға ұшу</div>
+                    </div>
+                `;
+                sprite.style.left = '40px';
+                sprite.style.top = '160px';
+                updateCoordsDisplay(20, 80);
+                objs.innerHTML = `
+                    <div class="absolute text-3xl" style="left: 150px; top: 142px;">☄️</div>
+                    <div id="flagM2" class="absolute text-3xl" style="left: 270px; top: 142px;">🏁</div>
+                `;
+            } else {
+                document.getElementById('scratchMissionTitle').textContent = currentLang === 'ru'
+                    ? 'Миссия 3: Координаты X и Y и переменная «Очки»'
+                    : '3-миссия: X және Y координаталары және «Ұпайлар» айнымалысы';
+                document.getElementById('scratchMissionGoal').textContent = currentLang === 'ru' ? 'Координаты (140, 130)' : 'Координаталар (140, 130)';
+                document.getElementById('scratchMissionDesc').textContent = currentLang === 'ru'
+                    ? 'Введи координаты энерго-кристалла X = 140 и Y = 130, чтобы телепортировать спрайт и начислить +10 в переменную «Очки»!'
+                    : 'Энерго-кристалл координаталарын (X = 140, Y = 130) енгізіп, спрайтты жеткіз және «Ұпайлар» айнымалысына +10 қос!';
+                document.getElementById('scratchWorkspace').innerHTML = currentLang === 'ru' ? `
+                    <div class="scratch-block bg-amber-500 text-slate-950 font-black px-4 py-2.5">🚩 Когда зелёный флажок нажат</div>
+                    <div class="scratch-block bg-cyan-700 p-3 flex flex-wrap items-center gap-2">
+                        <span>Перейти в X:</span>
+                        <input id="m3X" type="number" value="140" min="10" max="150" class="w-16 bg-slate-950 text-cyan-300 border border-cyan-400 font-black px-2 py-1 rounded-lg">
+                        <span>Y:</span>
+                        <input id="m3Y" type="number" value="130" min="10" max="150" class="w-16 bg-slate-950 text-cyan-300 border border-cyan-400 font-black px-2 py-1 rounded-lg">
+                    </div>
+                    <div class="scratch-block bg-fuchsia-700 px-4 py-2.5">Изменить переменную [Очки] на 10</div>
+                ` : `
+                    <div class="scratch-block bg-amber-500 text-slate-950 font-black px-4 py-2.5">🚩 Жасыл жалауша басылғанда</div>
+                    <div class="scratch-block bg-cyan-700 p-3 flex flex-wrap items-center gap-2">
+                        <span>Координатаға өту X:</span>
+                        <input id="m3X" type="number" value="140" min="10" max="150" class="w-16 bg-slate-950 text-cyan-300 border border-cyan-400 font-black px-2 py-1 rounded-lg">
+                        <span>Y:</span>
+                        <input id="m3Y" type="number" value="130" min="10" max="150" class="w-16 bg-slate-950 text-cyan-300 border border-cyan-400 font-black px-2 py-1 rounded-lg">
+                    </div>
+                    <div class="scratch-block bg-fuchsia-700 px-4 py-2.5">[Ұпайлар] айнымалысын 10-ға өзгерту</div>
+                `;
+                sprite.style.left = '40px';
+                sprite.style.top = '260px';
+                updateCoordsDisplay(20, 30);
+                objs.innerHTML = `<div id="gemM3" class="absolute text-3xl" style="left: 265px; top: 45px;">💎</div>`;
+            }
+        }
+
+        function updateCoordsDisplay(x, y) {
+            document.getElementById('posX').textContent = x;
+            document.getElementById('posY').textContent = y;
+        }
+
+        function runScratchMission() {
+            const sprite = document.getElementById('scratchSprite');
+            if (currentMission === 1) {
+                const reps = parseInt(document.getElementById('m1Repeats').value, 10);
+                let step = 0;
+                const interval = setInterval(() => {
+                    step++;
+                    const newLeft = 30 + step * 60;
+                    sprite.style.left = `${newLeft}px`;
+                    updateCoordsDisplay(newLeft / 2, 80);
+                    const starEl = document.getElementById(`starM1_${step}`);
+                    if (starEl) starEl.style.opacity = '0.2';
+                    document.getElementById('scratchScoreVar').textContent = step * 10;
+
+                    if (step >= reps) {
+                        clearInterval(interval);
+                        if (reps === 4) {
+                            addStars(2, currentLang === 'ru' ? 'Миссия 1 выполнена!' : '1-миссия орындалды!');
+                            if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 55, origin: { y: 0.7 } });
+                        } else {
+                            showToast(currentLang === 'ru' ? 'Нужно 4 повторения, чтобы собрать все энерго-звёзды!' : 'Барлық 4 жұлдызды жинау үшін 4 қайталау керек!', 'fa-rotate-right');
+                        }
+                    }
+                }, 480);
+            } else if (currentMission === 2) {
+                const act = document.getElementById('m2Action').value;
+                if (act === 'dodge') {
+                    sprite.style.left = '155px';
+                    sprite.style.top = '80px';
+                    updateCoordsDisplay(78, 120);
+                    setTimeout(() => {
+                        sprite.style.left = '275px';
+                        sprite.style.top = '160px';
+                        updateCoordsDisplay(138, 80);
+                        document.getElementById('scratchScoreVar').textContent = '20';
+                        addStars(2, currentLang === 'ru' ? 'Миссия 2 выполнена!' : '2-миссия орындалды!');
+                        if (typeof confetti === 'function') confetti({ particleCount: 60, spread: 55, origin: { y: 0.7 } });
+                    }, 650);
+                } else {
+                    sprite.style.left = '130px';
+                    updateCoordsDisplay(65, 80);
+                    showToast(currentLang === 'ru' ? 'Путь преградил метеорит! Выбери обход сверху.' : 'Жолды метеорит бөгеді! Жоғарыдан айналып өтуді таңда.', 'fa-meteor');
+                }
+            } else {
+                const x = Math.max(10, Math.min(150, parseInt(document.getElementById('m3X').value, 10) || 20));
+                const y = Math.max(10, Math.min(150, parseInt(document.getElementById('m3Y').value, 10) || 30));
+                sprite.style.left = `${x * 2}px`;
+                sprite.style.top = `${320 - y * 2}px`;
+                updateCoordsDisplay(x, y);
+                if (Math.abs(x - 140) <= 10 && Math.abs(y - 130) <= 10) {
+                    document.getElementById('scratchScoreVar').textContent = '10';
+                    addStars(2, currentLang === 'ru' ? 'Миссия 3 выполнена!' : '3-миссия орындалды!');
+                    if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+                } else {
+                    showToast(currentLang === 'ru' ? 'Укажи координаты X = 140 и Y = 130!' : 'X = 140 және Y = 130 координаталарын көрсет!', 'fa-crosshairs');
+                }
+            }
+        }
+
+        // ================= СДАЧА ДОМАШНЕГО ЗАДАНИЯ (DRAG & DROP + MAILTO) =================
+        function initHomeworkDropZone() {
+            const dropZone = document.getElementById('dropZone');
+            if (!dropZone) return;
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.add('border-yellow-400', 'bg-slate-900');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    dropZone.classList.remove('border-yellow-400', 'bg-slate-900');
+                });
+            });
+
+            dropZone.addEventListener('drop', e => {
+                const files = e.dataTransfer.files;
+                if (files && files.length > 0) {
+                    handleHomeworkFile(files[0]);
+                }
+            });
+
+            try {
+                const savedEmail = localStorage.getItem('cyberacademy_teacher_email');
+                if (savedEmail) {
+                    document.getElementById('hwTeacherEmail').value = savedEmail;
+                }
+            } catch (e) {}
+        }
+
+        function handleHomeworkFile(file) {
+            if (!file) return;
+            uploadedHomeworkFile = file;
+            const sizeKB = Math.max(1, Math.round(file.size / 1024));
+            document.getElementById('dropZoneEmpty').classList.add('hidden');
+            document.getElementById('dropZoneSelected').classList.remove('hidden');
+            document.getElementById('selectedFileName').textContent = file.name;
+            document.getElementById('selectedFileSize').textContent = currentLang === 'ru'
+                ? `Размер: ${sizeKB} КБ • Файл выбран и готов к отправке`
+                : `Өлшемі: ${sizeKB} КБ • Файл таңдалды және жіберуге дайын`;
+            showToast(currentLang === 'ru' ? `Файл прикреплён: ${file.name}` : `Файл тіркелді: ${file.name}`, 'fa-file-circle-check');
+        }
+
+        function clearHomeworkFile() {
+            uploadedHomeworkFile = null;
+            document.getElementById('hwFileInput').value = '';
+            document.getElementById('dropZoneSelected').classList.add('hidden');
+            document.getElementById('dropZoneEmpty').classList.remove('hidden');
+        }
+
+        function saveTeacherEmail() {
+            const email = document.getElementById('hwTeacherEmail').value.trim();
+            if (!email || !email.includes('@')) {
+                showToast(currentLang === 'ru' ? 'Введите корректный Email учителя!' : 'Мұғалімнің дұрыс Email поштасын енгізіңіз!', 'fa-triangle-exclamation');
+                return;
+            }
+            try {
+                localStorage.setItem('cyberacademy_teacher_email', email);
+                showToast(currentLang === 'ru' ? `Почта учителя сохранена: ${email}` : `Мұғалім поштасы сақталды: ${email}`, 'fa-bookmark');
+            } catch (e) {}
+        }
+
+        function buildHomeworkReportText() {
+            const name = document.getElementById('hwStudentName').value.trim() || studentName || 'Ученик 2 класса';
+            const cls = document.getElementById('hwStudentClass').value;
+            const task = document.getElementById('hwTaskSelect').value;
+            const comment = document.getElementById('hwComment').value.trim();
+            const fileName = uploadedHomeworkFile ? uploadedHomeworkFile.name : 'Файл не выбран (прикрепить вручную)';
+            const quizScore = `${document.getElementById('quizCorrectCount').textContent}/12`;
+
+            return {
+                subject: `ДЗ по Цифровой грамотности — ${name}, ${cls} класс (${task})`,
+                body: `Здравствуйте!\n\nНаправляю выполненное домашнее задание с образовательного портала «КиберАкадемия Юных Изобретателей»:\n\n• Ученик(ца): ${name}\n• Класс: ${cls}\n• Выполненная работа: ${task}\n• Файл проекта: ${fileName}\n• Набрано звёзд на портале: ${stars} ⭐ (Тест: ${quizScore})\n${comment ? `• Комментарий ученика: ${comment}\n` : ''}\n(Файл проекта прикреплён во вложении к этому письму)`
+            };
+        }
+
+        function sendHomeworkEmail() {
+            const name = document.getElementById('hwStudentName').value.trim() || studentName;
+            const email = document.getElementById('hwTeacherEmail').value.trim();
+
+            if (!name) {
+                showToast(currentLang === 'ru' ? 'Укажите Имя и Фамилию ученика!' : 'Оқушының аты-жөнін енгізіңіз!', 'fa-user-pen');
+                document.getElementById('hwStudentName').focus();
+                return;
+            }
+            if (!email || !email.includes('@')) {
+                showToast(currentLang === 'ru' ? 'Укажите Email учителя для отправки!' : 'Жіберу үшін мұғалімнің Email поштасын енгізіңіз!', 'fa-envelope');
+                document.getElementById('hwTeacherEmail').focus();
+                return;
+            }
+
+            const report = buildHomeworkReportText();
+            const resultBox = document.getElementById('hwSendResultBox');
+            resultBox.classList.remove('hidden');
+
+            const fileHint = uploadedHomeworkFile
+                ? (currentLang === 'ru'
+                    ? `Открылось окно почты для ${email}. Нажмите в письме «Прикрепить файл» (скрепка) и выберите ваш файл «${uploadedHomeworkFile.name}»!`
+                    : `${email} поштасына хат терезесі ашылды. Хатта «Файл тіркеу» (қыстырғыш) батырмасын басып, «${uploadedHomeworkFile.name}» файлын таңдаңыз!`)
+                : (currentLang === 'ru'
+                    ? `Открылось окно почты для ${email}. Не забудьте прикрепить ваш файл .sb3 или скриншот перед отправкой!`
+                    : `${email} поштасына хат терезесі ашылды. Жіберер алдында .sb3 файлын немесе скриншотты тіркеуді ұмытпаңыз!`);
+
+            document.getElementById('hwResultDesc').textContent = fileHint;
+
+            addStars(2, currentLang === 'ru' ? 'Отчёт по ДЗ подготовлен!' : 'Үй тапсырмасы есебі дайындалды!');
+            if (typeof confetti === 'function') confetti({ particleCount: 65, spread: 60, origin: { y: 0.7 } });
+
+            const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(report.subject)}&body=${encodeURIComponent(report.body)}`;
+            window.location.href = mailtoUrl;
+        }
+
+        function copyHomeworkReport() {
+            const report = buildHomeworkReportText();
+            const fullText = `${report.subject}\n\n${report.body}`;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = fullText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(currentLang === 'ru' ? 'Текст отчёта скопирован в буфер обмена!' : 'Есеп мәтіні алмасу буферіне көшірілді!', 'fa-copy');
+            } catch (e) {
+                showToast(currentLang === 'ru' ? 'Не удалось скопировать текст' : 'Мәтінді көшіру мүмкін болмады', 'fa-triangle-exclamation');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        // ================= КОНТРОЛЬНЫЙ ТЕСТ (12 ВОПРОСОВ) =================
+        function renderQuiz() {
+            const box = document.getElementById('quizContainer');
+            box.innerHTML = quizData.map((q, qIdx) => {
+                const questionText = currentLang === 'ru' ? q.ruQ : q.kzQ;
+                const opts = currentLang === 'ru' ? q.optsRu : q.optsKz;
+                const chosen = answeredQuiz[qIdx];
+                return `
+                    <div class="bg-[#0B1222] rounded-2xl p-4 border border-fuchsia-500/30 space-y-2.5">
+                        <p class="font-heading font-extrabold text-sm text-white">${questionText}</p>
+                        <div class="space-y-1.5">
+                            ${opts.map((opt, oIdx) => {
+                                let cls = 'bg-slate-900 hover:bg-fuchsia-950/60 text-slate-200 border-slate-700';
+                                if (chosen !== undefined) {
+                                    if (oIdx === q.ans) cls = 'bg-emerald-500 text-slate-950 border-emerald-400 font-extrabold';
+                                    else if (oIdx === chosen) cls = 'bg-rose-600 text-white border-rose-400';
+                                }
+                                return `
+                                    <button onclick="answerQuiz(${qIdx}, ${oIdx})" class="w-full text-left px-3.5 py-2 rounded-xl border text-xs font-semibold transition ${cls}">
+                                        ${opt}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerQuiz(qIdx, oIdx) {
+            const firstTime = answeredQuiz[qIdx] === undefined;
+            answeredQuiz[qIdx] = oIdx;
+            saveStateToLocal();
+            renderQuiz();
+
+            let correctTotal = 0;
+            quizData.forEach((q, idx) => {
+                if (answeredQuiz[idx] === q.ans) correctTotal++;
+            });
+            document.getElementById('quizCorrectCount').textContent = correctTotal;
+
+            if (firstTime && oIdx === quizData[qIdx].ans) {
+                addStars(1, currentLang === 'ru' ? 'Верный ответ в тесте!' : 'Тесттегі дұрыс жауап!');
+            }
+        }
+
+        // ================= ГРАМОТА КАДЕТА =================
+        function openCertificateModal() {
+            const currentYear = new Date().getFullYear();
+            const displayStudent = document.getElementById('hwStudentName').value.trim() || studentName || (currentLang === 'ru' ? 'Юный Изобретатель' : 'Жас Өнертапқыш');
+            document.getElementById('certStudentName').textContent = displayStudent;
+            document.getElementById('certStudentClass').textContent = currentLang === 'ru' ? `${studentClass} класс` : `${studentClass} сынып`;
+            document.getElementById('certStars').textContent = stars;
+            document.getElementById('certQuiz').textContent = `${document.getElementById('quizCorrectCount').textContent}/12`;
+            document.getElementById('certDate').textContent = currentLang === 'ru' ? `${currentYear} г.` : `${currentYear} ж.`;
+            document.getElementById('certMentor').textContent = `${currentAvatar.emoji} ${currentLang === 'ru' ? currentAvatar.ru : currentAvatar.kz}`;
+            const modal = document.getElementById('certModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+        }
+
+        function closeCertificateModal() {
+            const modal = document.getElementById('certModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function printCertificate() {
+            const currentYear = new Date().getFullYear();
+            const name = document.getElementById('hwStudentName').value.trim() || studentName || (currentLang === 'ru' ? 'Юный Изобретатель' : 'Жас Өнертапқыш');
+            const cls = currentLang === 'ru' ? `${studentClass} класс` : `${studentClass} сынып`;
+            const quizRes = `${document.getElementById('quizCorrectCount').textContent}/12`;
+            const mentor = `${currentAvatar.emoji} ${currentLang === 'ru' ? currentAvatar.ru : currentAvatar.kz}`;
+            const dateStr = currentLang === 'ru' ? `${currentYear} г.` : `${currentYear} ж.`;
+
+            const cleanPrintHtml = `
+                <div style="border: 6px double #0284C7; border-radius: 16px; padding: 36px; text-align: center; font-family: Arial, sans-serif; color: #0F172A; background: #FFFFFF; max-width: 720px; margin: 20px auto;">
+                    <div style="font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; color: #0284C7;">
+                        ${currentLang === 'ru' ? 'КиберАкадемия Юных Изобретателей • Цифровая грамотность' : 'Жас Өнертапқыштар КиберАкадемиясы • Цифрлық сауаттылық'}
+                    </div>
+                    <h1 style="font-size: 38px; font-weight: 900; margin: 14px 0 8px 0; letter-spacing: 3px;">
+                        ${currentLang === 'ru' ? 'ГРАМОТА КАДЕТА' : 'КАДЕТ МАДАҚТАМАСЫ'}
+                    </h1>
+                    <p style="font-size: 15px; color: #475569; margin: 8px 0;">
+                        ${currentLang === 'ru' ? 'Награждается ученик(ца)' : 'Марапатталады оқушы'}
+                    </p>
+                    <div style="border-bottom: 2px solid #0284C7; max-width: 440px; margin: 12px auto; padding-bottom: 8px;">
+                        <div style="font-size: 28px; font-weight: 900; color: #0369A1;">${name}</div>
+                        <div style="font-size: 15px; font-weight: bold; color: #334155; margin-top: 4px;">${cls}</div>
+                    </div>
+                    <p style="font-size: 14px; line-height: 1.5; max-width: 540px; margin: 16px auto; color: #1E293B;">
+                        ${currentLang === 'ru'
+                            ? 'за успешное освоение интерактивного курса по цифровой грамотности, кибербезопасности и визуальному программированию в среде Scratch!'
+                            : 'цифрлық сауаттылық, киберқауіпсіздік және Scratch ортасында визуалды бағдарламалау бойынша интерактивті курсты сәтті меңгергені үшін!'}
+                    </p>
+                    <div style="margin: 20px 0; font-size: 14px; font-weight: bold;">
+                        <span style="border: 1px solid #CBD5E1; padding: 8px 16px; border-radius: 8px; margin-right: 12px;">
+                            ${currentLang === 'ru' ? 'Набрано звёзд:' : 'Жиналған жұлдыздар:'} ${stars} ⭐
+                        </span>
+                        <span style="border: 1px solid #CBD5E1; padding: 8px 16px; border-radius: 8px;">
+                            ${currentLang === 'ru' ? 'Итоговый тест:' : 'Қорытынды тест:'} ${quizRes}
+                        </span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 32px; font-size: 13px; color: #475569; padding: 0 24px;">
+                        <div>${currentLang === 'ru' ? 'Дата:' : 'Күні:'} ${dateStr}</div>
+                        <div>${currentLang === 'ru' ? 'Наставник:' : 'Тәлімгер:'} ${mentor}</div>
+                    </div>
+                </div>
+            `;
+
+            const printArea = document.getElementById('printArea');
+            printArea.innerHTML = cleanPrintHtml;
+            printArea.classList.remove('hidden');
+            window.print();
+            printArea.classList.add('hidden');
+        }
+
+        // ================= РАЗДЕЛ КТП С ОТДЕЛЬНЫМ СТОЛБЦОМ ПРАКТИКИ, РАЗДЕЛЬНЫМИ ЧАСАМИ И ЭКСПОРТОМ В MS WORD (.DOC) =================
+        function renderKtpTable() {
+            const thead = document.getElementById('ktpTableHeadRow');
+            thead.innerHTML = currentLang === 'ru' ? `
+                <th class="p-3 border border-slate-700 text-center w-12">№ п/п</th>
+                <th class="p-3 border border-slate-700">Раздел / Модуль портала</th>
+                <th class="p-3 border border-slate-700">Тема занятия</th>
+                <th class="p-3 border border-slate-700">Цели обучения (ГОСО РК)</th>
+                <th class="p-3 border border-cyan-500 bg-cyan-950 text-cyan-200 font-black">Практика (отдельный блок заданий)</th>
+                <th class="p-3 border border-slate-700 text-center w-20">Всего часов</th>
+                <th class="p-3 border border-slate-700 text-center w-20">Теория</th>
+                <th class="p-3 border border-cyan-500 bg-cyan-950 text-cyan-200 font-black text-center w-20">Практика</th>
+                <th class="p-3 border border-slate-700 text-center w-24">Дата по плану</th>
+                <th class="p-3 border border-slate-700 text-center w-24">Дата по факту</th>
+            ` : `
+                <th class="p-3 border border-slate-700 text-center w-12">№</th>
+                <th class="p-3 border border-slate-700">Портал бөлімі / модулі</th>
+                <th class="p-3 border border-slate-700">Сабақ тақырыбы</th>
+                <th class="p-3 border border-slate-700">Оқу мақсаттары (ҚР МЖМБС)</th>
+                <th class="p-3 border border-cyan-500 bg-cyan-950 text-cyan-200 font-black">Практика (тапсырмалар блогы)</th>
+                <th class="p-3 border border-slate-700 text-center w-20">Барлық сағат</th>
+                <th class="p-3 border border-slate-700 text-center w-20">Теория</th>
+                <th class="p-3 border border-cyan-500 bg-cyan-950 text-cyan-200 font-black text-center w-20">Практика</th>
+                <th class="p-3 border border-slate-700 text-center w-24">Жоспар бойынша</th>
+                <th class="p-3 border border-slate-700 text-center w-24">Нақты мерзімі</th>
+            `;
+
+            const tbody = document.getElementById('ktpTableBody');
+            const unit = currentLang === 'ru' ? 'ч.' : 'сағ.';
+
+            const rowsHtml = ktpRowsData.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-3 border border-slate-300 text-center font-bold">${r.num}</td>
+                    <td class="p-3 border border-slate-300 font-bold text-slate-900">${currentLang === 'ru' ? r.modRu : r.modKz}</td>
+                    <td class="p-3 border border-slate-300">${currentLang === 'ru' ? r.topicRu : r.topicKz}</td>
+                    <td class="p-3 border border-slate-300 text-slate-700">${currentLang === 'ru' ? r.goalRu : r.goalKz}</td>
+                    <td class="p-3 border border-cyan-300 bg-cyan-50/75 text-slate-900 font-semibold">${currentLang === 'ru' ? r.pracRu : r.pracKz}</td>
+                    <td class="p-3 border border-slate-300 text-center font-extrabold text-slate-900">${formatNumComma(r.totalHours)} ${unit}</td>
+                    <td class="p-3 border border-slate-300 text-center font-semibold text-slate-700">${formatNumComma(r.theoryHours)} ${unit}</td>
+                    <td class="p-3 border border-cyan-300 bg-cyan-50/75 text-center font-extrabold text-cyan-900">${formatNumComma(r.pracHours)} ${unit}</td>
+                    <td class="p-3 border border-slate-300 text-center"></td>
+                    <td class="p-3 border border-slate-300 text-center"></td>
+                </tr>
+            `).join('');
+
+            const totalRow = `
+                <tr class="bg-slate-100 font-black text-slate-900">
+                    <td colspan="5" class="p-3 border border-slate-300 text-right uppercase">
+                        ${currentLang === 'ru' ? 'ИТОГО ПО КУРСУ:' : 'КУРС БОЙЫНША БАРЛЫҒЫ:'}
+                    </td>
+                    <td class="p-3 border border-slate-300 text-center text-slate-900">11 ${unit}</td>
+                    <td class="p-3 border border-slate-300 text-center text-slate-800">4 ${unit}</td>
+                    <td class="p-3 border border-cyan-400 bg-cyan-100/80 text-center text-cyan-900">7 ${unit}</td>
+                    <td class="p-3 border border-slate-300"></td>
+                    <td class="p-3 border border-slate-300"></td>
+                </tr>
+            `;
+            tbody.innerHTML = rowsHtml + totalRow;
+        }
+
+        function openKtpSection() {
+            const body = document.getElementById('ktpBody');
+            if (body.classList.contains('hidden')) toggleKtpBody();
+            scrollToSection('ktpSection');
+        }
+
+        function toggleKtpBody() {
+            const body = document.getElementById('ktpBody');
+            const text = document.getElementById('ktpToggleText');
+            const icon = document.getElementById('ktpToggleIcon');
+            const isHidden = body.classList.toggle('hidden');
+            if (isHidden) {
+                text.textContent = currentLang === 'ru' ? 'Развернуть' : 'Ашу';
+                icon.className = 'fa-solid fa-chevron-down';
+            } else {
+                text.textContent = currentLang === 'ru' ? 'Свернуть' : 'Жабу';
+                icon.className = 'fa-solid fa-chevron-up';
+            }
+        }
+
+        function printKtpDocument() {
+            const printArea = document.getElementById('printArea');
+            printArea.innerHTML = `<div style="padding: 20px; font-family: 'Times New Roman', serif; background: #FFFFFF; color: #000000;">${document.getElementById('ktpBody').innerHTML}</div>`;
+            printArea.classList.remove('hidden');
+            window.print();
+            printArea.classList.add('hidden');
+        }
+
+        function downloadKtpWord() {
+            const tableRows = ktpRowsData.map(r => `
+                <tr>
+                    <td style="text-align:center;">${r.num}</td>
+                    <td><b>${r.modRu}</b></td>
+                    <td>${r.topicRu}</td>
+                    <td>${r.goalRu}</td>
+                    <td style="background-color:#F0F9FF; border:1px solid #0284C7;"><b>${r.pracRu}</b></td>
+                    <td style="text-align:center; font-weight:bold;">${formatNumComma(r.totalHours)} ч.</td>
+                    <td style="text-align:center;">${formatNumComma(r.theoryHours)} ч.</td>
+                    <td style="text-align:center; background-color:#F0F9FF; border:1px solid #0284C7; font-weight:bold;">${formatNumComma(r.pracHours)} ч.</td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            `).join('');
+
+            const wordHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset="utf-8">
+                    <title>КТП с практикой - КиберАкадемия Юных Изобретателей</title>
+                    <style>
+                        @page { size: A4 landscape; margin: 1.3cm; }
+                        body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.25; color: #000000; }
+                        .center { text-align: center; }
+                        .bold { font-weight: bold; }
+                        table.meta { width: 100%; border: none; margin-bottom: 10pt; }
+                        table.meta td { border: none; vertical-align: top; width: 50%; padding: 4pt; }
+                        table.ktp { width: 100%; border-collapse: collapse; margin-top: 8pt; margin-bottom: 10pt; font-size: 9.5pt; }
+                        table.ktp th, table.ktp td { border: 1px solid #000000; padding: 4pt; vertical-align: top; }
+                        table.ktp th { background-color: #E8EEF5; font-weight: bold; text-align: center; }
+                        table.ktp th.prac-head { background-color: #DDF3FF; color: #0369A1; border: 1px solid #0284C7; }
+                        h1 { font-size: 13.5pt; text-align: center; margin: 6pt 0 2pt 0; text-transform: uppercase; }
+                        h2 { font-size: 11.5pt; margin: 8pt 0 4pt 0; text-transform: uppercase; }
+                        p, li { margin: 3pt 0; text-align: justify; }
+                    </style>
+                </head>
+                <body>
+                    <p class="center bold">МИНИСТЕРСТВО ПРОСВЕЩЕНИЯ РЕСПУБЛИКИ КАЗАХСТАН<br>ОБЩЕОБРАЗОВАТЕЛЬНАЯ ШКОЛА</p>
+                    <table class="meta">
+                        <tr>
+                            <td>
+                                <span class="bold">РАССМОТРЕНО</span><br>
+                                на заседании МО учителей информатики<br>
+                                Протокол № ___ от «___» ________ 20___ г.<br>
+                                Руководитель МО _________________
+                            </td>
+                            <td style="text-align: right;">
+                                <span class="bold">УТВЕРЖДАЮ</span><br>
+                                Директор школы _________________<br>
+                                «___» ______________ 20___ г.
+                            </td>
+                        </tr>
+                    </table>
+
+                    <h1>КАЛЕНДАРНО-ТЕМАТИЧЕСКИЙ ПЛАН С ПРАКТИЧЕСКИМ МОДУЛЕМ</h1>
+                    <p class="center bold">по образовательному веб-порталу «КиберАкадемия Юных Изобретателей»</p>
+                    <p>
+                        <b>Предмет:</b> Цифровая грамотность &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <b>Класс:</b> 2 класс &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <b>Языки обучения:</b> Русский / Казахский<br>
+                        <b>Общий объём:</b> 11 часов (4 ч. — теория и тренажёры, 7 ч. — проектная практика в Scratch)<br>
+                        <b>Учитель:</b> _______________________________________
+                    </p>
+
+                    <h2>1. КАЛЕНДАРНО-ТЕМАТИЧЕСКОЕ ПЛАНИРОВАНИЕ (ТЕОРИЯ + ОТДЕЛЬНЫЙ БЛОК ПРАКТИКИ)</h2>
+                    <table class="ktp">
+                        <thead>
+                            <tr>
+                                <th style="width: 4%;">№ п/п</th>
+                                <th style="width: 13%;">Раздел / Модуль портала</th>
+                                <th style="width: 15%;">Тема занятия</th>
+                                <th style="width: 18%;">Цели обучения (ГОСО РК)</th>
+                                <th class="prac-head" style="width: 24%;">Практика (отдельный блок заданий)</th>
+                                <th style="width: 5%;">Всего часов</th>
+                                <th style="width: 5%;">Теория</th>
+                                <th class="prac-head" style="width: 6%;">Практика</th>
+                                <th style="width: 5%;">Дата по плану</th>
+                                <th style="width: 5%;">Дата по факту</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRows}
+                            <tr>
+                                <td colspan="5" style="text-align: right; font-weight: bold;">ИТОГО ПО КУРСУ:</td>
+                                <td style="text-align: center; font-weight: bold;">11 ч.</td>
+                                <td style="text-align: center; font-weight: bold;">4 ч.</td>
+                                <td style="text-align: center; font-weight: bold; background-color:#DDF3FF; border:1px solid #0284C7;">7 ч.</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h2>2. ПЕРЕЧЕНЬ ПРАКТИЧЕСКИХ РАБОТ И КРИТЕРИИ ФОРМАТИВНОГО ОЦЕНИВАНИЯ</h2>
+                    <ul>
+                        <li><b>Практикум №1–3 (Устройства ПК):</b> ученик безошибочно определяет назначение 6 устройств ввода и 4 устройств вывода и распределяет их по корзинам на портале (10/10 баллов).</li>
+                        <li><b>Практикум №4 (Кибербезопасность):</b> ученик аргументированно выбирает безопасное действие в 6 цифровых ситуациях (защита пароля, отказ от подозрительных ссылок, норма 15–20 мин за ПК).</li>
+                        <li><b>Практические работы №5–7 (Среда Scratch):</b> сборка 3 проектов в онлайн-редакторе scratch.mit.edu (цикл «Повторить N раз», ветвление «Если — то — иначе», координаты X/Y и переменная «Очки») с сохранением файла .sb3 и отправкой на почту учителя.</li>
+                        <li><b>Итоговый практикум №8 (Аттестация):</b> выполнение онлайн-теста (от 9 из 12 правильных ответов) и генерация именной Грамоты формата А4.</li>
+                    </ul>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'КТП_с_практикой_КиберАкадемия_2_класс.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(currentLang === 'ru' ? 'Файл КТП для MS Word (.doc) скачан!' : 'MS Word (.doc) КТП файлы жүктелді!', 'fa-file-word');
+        }
+
+        // ================= ПЕРЕКЛЮЧЕНИЕ ЯЗЫКА RU / KZ =================
+        function setLang(lang) {
+            currentLang = lang;
+            const ruBtn = document.getElementById('langRuBtn');
+            const kzBtn = document.getElementById('langKzBtn');
+
+            if (lang === 'ru') {
+                ruBtn.className = 'px-2 py-1 rounded-xl text-xs font-cyber font-black bg-cyan-400 text-slate-950 shadow transition';
+                kzBtn.className = 'px-2 py-1 rounded-xl text-xs font-cyber font-black text-cyan-300 hover:bg-cyan-500/20 transition';
+            } else {
+                kzBtn.className = 'px-2 py-1 rounded-xl text-xs font-cyber font-black bg-cyan-400 text-slate-950 shadow transition';
+                ruBtn.className = 'px-2 py-1 rounded-xl text-xs font-cyber font-black text-cyan-300 hover:bg-cyan-500/20 transition';
+            }
+
+            const dict = {
+                ru: {
+                    navTitle: 'КиберАкадемия // HUD',
+                    navSubtitle: 'Neo-Tokyo Junior HUD • 2 класс',
+                    navLink0: 'Визитка',
+                    navLink1: 'Устройства ПК',
+                    navLink2: 'Кибер-Щит',
+                    navLink3: 'Scratch',
+                    navLinkHw: 'Сдать ДЗ',
+                    navLink4: 'Тест',
+                    btnHeaderScratch: 'Открыть Scratch',
+                    btnHeaderHw: 'Сдать ДЗ',
+                    btnKtpHeader: 'КТП (Учителю)',
+                    heroBadge: 'СИСТЕМА АКТИВИРОВАНА • ЦИФРОВАЯ ГРАМОТНОСТЬ + SCRATCH',
+                    heroDesc: 'Привет, Кадет! Изучи устройства компьютера, активируй Кибер-Щит безопасности, выполни пошаговые практические работы в редакторе Scratch и отправь готовый проект учителю.',
+                    heroStartBtn: 'Практика в Scratch',
+                    heroScratchExtBtn: 'Открыть редактор Scratch (scratch.mit.edu)',
+                    heroHwBtn: 'Загрузить ДЗ учителю',
+                    heroHelperSub: 'Цифровой наставник кадета',
+                    mod0Tag: 'Вводный модуль // Авторизация',
+                    mod0Title: 'Визитка Кадета',
+                    btnResetProgress: 'Сбросить прогресс',
+                    lblName: '1. Введи Имя и Фамилию',
+                    lblClass: '2. Выбери отряд (Класс)',
+                    lblAvatar: '3. Выбери кибер-аватара',
+                    avLblCat: 'Кибер-Кот',
+                    avLblBot: 'Робот',
+                    avLblBars: 'Барс',
+                    avLblOwl: 'Совёнок',
+                    mod1Tag: 'Модуль 1 // ГОСО РК 2.1.2.1',
+                    mod1Title: 'Архитектура ПК: Устройства ввода и вывода',
+                    lblInputTab: 'Устройства ввода (6)',
+                    lblOutputTab: 'Устройства вывода (4)',
+                    mod1TextPracTitle: 'Текстовое практическое задание №1: «Классификация устройств ПК»',
+                    sorterTitle: '🎮 Кибер-тренажёр: «Распредели по корзинам: Ввод / Вывод»',
+                    sorterDesc: 'Определи, в какую корзину отправить устройство: ВВОД данных в ПК или ВЫВОД информации человеку!',
+                    sorterProgressLabel: 'Счёт:',
+                    btnBasketInput: 'Корзина ВВОДА',
+                    btnBasketOutput: 'Корзина ВЫВОДА',
+                    mod2Tag: 'Модуль 2 // ГОСО РК 2.1.1.1 / 2.3.1.1',
+                    mod2Title: 'Кибер-Щит: Безопасность в сети и гигиена зрения',
+                    hygieneRuleBadge: 'Норма за ПК во 2 классе: 15–20 минут',
+                    mod2TextPracTitle: 'Текстовое практическое задание №2: «Анализ цифровых угроз»',
+                    mod3Tag: 'Модуль 3 // ГОСО РК 2.4.1.1 – 2.4.3.1',
+                    mod3Title: 'Мастерская Scratch: Практические работы и симулятор',
+                    btnMod3OpenScratch: 'Открыть официальный редактор Scratch (scratch.mit.edu)',
+                    scratchTextGuidesTitle: '📘 Пошаговые практические работы для выполнения в Scratch',
+                    scratchTextGuidesSub: 'Открой редактор Scratch по жёлтой кнопке выше, выбери практическую работу, собери код по шагам и сохрани файл (.sb3) для отправки учителю!',
+                    tpTab1: 'Практика №1: Циклы',
+                    tpTab2: 'Практика №2: Ветвление',
+                    tpTab3: 'Практика №3: Координаты X/Y',
+                    saveSb3Title: 'Как сохранить готовый проект из Scratch:',
+                    btnGoToUpload: 'Загрузить .sb3 учителю',
+                    simSubTitle: '🕹️ Интерактивный мини-симулятор Scratch (проверка логики перед работой в редакторе)',
+                    mBtn1: 'Миссия 1: Цикл (4x)',
+                    mBtn2: 'Миссия 2: Если-Иначе',
+                    mBtn3: 'Миссия 3: Координаты X/Y',
+                    btnRunScratch: 'Запустить скрипт (Зелёный флажок)',
+                    stageTitleLabel: 'Сцена Scratch (160 × 160)',
+                    scoreVarLabel: 'Очки',
+                    hwTag: 'ТЕРМИНАЛ ОТПРАВКИ ДЗ // SCRATCH & ПРАКТИКА',
+                    hwTitle: 'Сдача домашнего задания учителю на почту',
+                    hwFormatsBadge: 'Поддерживаются файлы: .sb3, .png, .jpg, .pdf, .docx',
+                    hwLblStudent: '1. Имя и Фамилия ученика *',
+                    hwLblClass: '2. Класс *',
+                    hwLblTask: '3. Практическая работа *',
+                    hwLblEmail: '4. Почта учителя (Email) *',
+                    hwSaveEmailBtn: 'Запомнить почту учителя',
+                    hwLblComment: '5. Комментарий к работе (необязательно)',
+                    hwLblFile: '6. Загрузи файл готового домашнего задания (.sb3, скриншот, документ)',
+                    dropZoneMainText: 'Нажми сюда или перетащи файл проекта (.sb3)',
+                    dropZoneSubText: 'Максимальный размер файла: до 25 МБ (Scratch .sb3, фото экрана .png/.jpg, Word .docx)',
+                    btnRemoveFile: 'Удалить файл',
+                    hwResultTitle: 'Карточка домашнего задания сформирована!',
+                    btnSendHwEmail: 'Отправить домашнее задание на почту учителя',
+                    btnCopyHwText: 'Скопировать текст отчёта (для Gmail / Почты / WhatsApp)',
+                    mod4Tag: 'Итоговый модуль // Аттестация',
+                    mod4Title: 'Контрольный тест (12 вопросов) и Грамота Кадета',
+                    quizScoreLabel: 'Верных ответов:',
+                    certBannerTitle: '🏆 Голографическая Грамота Кадета КиберАкадемии',
+                    certBannerDesc: 'Пройди миссии портала, ответь на вопросы теста и распечатай официальную именную грамоту формата А4 (адаптирована для чистой печати на белом листе!).',
+                    btnOpenCert: 'Открыть и распечатать Грамоту',
+                    ktpSectionTag: 'МЕТОДИЧЕСКАЯ КОПИЛКА УЧИТЕЛЯ // ГОСО РК',
+                    ktpSectionHeading: 'Календарно-тематический план с практическим модулем (КТП)',
+                    btnDownloadWord: 'Скачать для MS Word (.doc)',
+                    btnPrintKtp: 'Печать',
+                    ktpConsidered: 'РАССМОТРЕНО',
+                    ktpMoText: 'на заседании МО учителей информатики',
+                    ktpProtocol: 'Протокол № ___ от «___» ________ 20___ г.',
+                    ktpMoHead: 'Руководитель МО _________________',
+                    ktpApproveRight: 'УТВЕРЖДАЮ',
+                    ktpDirector: 'Директор школы _________________',
+                    ktpApproveDate: '«___» ______________ 20___ г.',
+                    ktpDocMainTitle: 'КАЛЕНДАРНО-ТЕМАТИЧЕСКИЙ ПЛАН С ПРАКТИЧЕСКИМ МОДУЛЕМ',
+                    ktpDocSubTitle: 'по образовательному веб-порталу «КиберАкадемия Юных Изобретателей»',
+                    ktpMetaSubjLbl: 'Предмет:',
+                    ktpMetaSubj: 'Цифровая грамотность',
+                    ktpMetaClassLbl: 'Класс:',
+                    ktpMetaClass: '2 класс',
+                    ktpMetaLangLbl: 'Языки обучения:',
+                    ktpMetaLang: 'Русский / Казахский (двуязычный интерактивный курс)',
+                    ktpMetaVolumeLbl: 'Общий объём:',
+                    ktpMetaVolume: '11 часов (4 ч. — теория, 7 ч. — практика)',
+                    ktpTableHeading: 'КАЛЕНДАРНО-ТЕМАТИЧЕСКОЕ ПЛАНИРОВАНИЕ (ТЕОРИЯ + ПРАКТИКА НА ПОРТАЛЕ)',
+                    ktpResultsHeading: 'ПЕРЕЧЕНЬ ПРАКТИЧЕСКИХ РАБОТ И КРИТЕРИИ ФОРМАТИВНОГО ОЦЕНИВАНИЯ',
+                    footerHwLink: 'Сдача ДЗ учителю',
+                    footerKtpLink: 'КТП с практикой',
+                    footerTopLink: 'Наверх',
+                    certHeaderSub: 'КиберАкадемия Юных Изобретателей • Цифровая грамотность',
+                    certMainWord: 'ГРАМОТА КАДЕТА',
+                    certAwardedTo: 'Награждается ученик(ца)',
+                    certBodyText: 'за успешное освоение интерактивного курса по цифровой грамотности, кибербезопасности и визуальному программированию в среде Scratch!',
+                    certStarsLbl: 'Энерго-звёзды:',
+                    certQuizLbl: 'Итоговый тест:',
+                    certDateLbl: 'Дата:',
+                    certMentorLbl: 'Наставник:',
+                    btnPrintCert: 'Распечатать Грамоту (А4)',
+                    btnCloseCert: 'Закрыть'
+                },
+                kz: {
+                    navTitle: 'КиберАкадемия // HUD',
+                    navSubtitle: 'Neo-Tokyo Junior HUD • 2-сынып',
+                    navLink0: 'Визитка',
+                    navLink1: 'ДК құрылғылары',
+                    navLink2: 'Кибер-Қалқан',
+                    navLink3: 'Scratch',
+                    navLinkHw: 'Үй жұмысы',
+                    navLink4: 'Тест',
+                    btnHeaderScratch: 'Scratch ашу',
+                    btnHeaderHw: 'Үй жұмысын жіберу',
+                    btnKtpHeader: 'КТЖ (Мұғалімге)',
+                    heroBadge: 'ЖҮЙЕ ІСКЕ ҚОСЫЛДЫ • ЦИФРЛЫҚ САУАТТЫЛЫҚ + SCRATCH',
+                    heroDesc: 'Сәлем, Кадет! Компьютер құрылғыларын зертте, Кибер-Қалқанды іске қос, Scratch редакторында қадамдық практикалық жұмыстарды орындап, дайын жобаны мұғалімге жібер.',
+                    heroStartBtn: 'Scratch практикасы',
+                    heroScratchExtBtn: 'Scratch редакторын ашу (scratch.mit.edu)',
+                    heroHwBtn: 'Үй жұмысын жүктеу',
+                    heroHelperSub: 'Кадеттің цифрлық тәлімгері',
+                    mod0Tag: 'Кіріспе модуль // Авторизация',
+                    mod0Title: 'Кадет визиткасы',
+                    btnResetProgress: 'Нәтижені нөлдеу',
+                    lblName: '1. Аты-жөніңді енгіз',
+                    lblClass: '2. Жасақты таңда (Сынып)',
+                    lblAvatar: '3. Кибер-аватарды таңда',
+                    avLblCat: 'Кибер-Мысық',
+                    avLblBot: 'Робот',
+                    avLblBars: 'Барыс',
+                    avLblOwl: 'Жапалақ',
+                    mod1Tag: '1-модуль // ҚР МЖМБС 2.1.2.1',
+                    mod1Title: 'ДК архитектурасы: Енгізу және шығару құрылғылары',
+                    lblInputTab: 'Енгізу құрылғылары (6)',
+                    lblOutputTab: 'Шығару құрылғылары (4)',
+                    mod1TextPracTitle: '№1 мәтіндік практикалық тапсырма: «ДК құрылғыларын жіктеу»',
+                    sorterTitle: '🎮 Кибер-тренажер: «Себеттерге бөліп сал: Енгізу / Шығару»',
+                    sorterDesc: 'Құрылғыны қай себетке салу керектігін анықта: ДК-ге ЕНГІЗУ немесе адамға ШЫҒАРУ!',
+                    sorterProgressLabel: 'Ұпай:',
+                    btnBasketInput: 'ЕНГІЗУ себеті',
+                    btnBasketOutput: 'ШЫҒАРУ себеті',
+                    mod2Tag: '2-модуль // ҚР МЖМБС 2.1.1.1 / 2.3.1.1',
+                    mod2Title: 'Кибер-Қалқан: Желідегі қауіпсіздік және көз гигиенасы',
+                    hygieneRuleBadge: '2-сыныпта ДК алдында отыру нормасы: 15–20 минут',
+                    mod2TextPracTitle: '№2 мәтіндік практикалық тапсырма: «Цифрлық қауіптерді талдау»',
+                    mod3Tag: '3-модуль // ҚР МЖМБС 2.4.1.1 – 2.4.3.1',
+                    mod3Title: 'Scratch шеберханасы: Практикалық жұмыстар және симулятор',
+                    btnMod3OpenScratch: 'Ресми Scratch редакторын ашу (scratch.mit.edu)',
+                    scratchTextGuidesTitle: '📘 Scratch ортасында орындалатын қадамдық практикалық жұмыстар',
+                    scratchTextGuidesSub: 'Жоғарыдағы сары батырма арқылы Scratch редакторын аш, практикалық жұмысты таңдап, қадам бойынша кодты жина және .sb3 файлын сақта!',
+                    tpTab1: '№1 практика: Циклдер',
+                    tpTab2: '№2 практика: Тармақталу',
+                    tpTab3: '№3 практика: X/Y координаталары',
+                    saveSb3Title: 'Дайын жобаны Scratch-тен қалай сақтауға болады:',
+                    btnGoToUpload: '.sb3 файлын мұғалімге жүктеу',
+                    simSubTitle: '🕹️ Scratch интерактивті мини-симуляторы (редакторда жұмыс істеу алдында логиканы тексеру)',
+                    mBtn1: '1-миссия: Цикл (4x)',
+                    mBtn2: '2-миссия: Егер-Әйтпесе',
+                    mBtn3: '3-миссия: X/Y координаталары',
+                    btnRunScratch: 'Скриптті іске қосу (Жасыл жалауша)',
+                    stageTitleLabel: 'Scratch сахнасы (160 × 160)',
+                    scoreVarLabel: 'Ұпайлар',
+                    hwTag: 'ҮЙ ТАПСЫРМАСЫН ЖІБЕРУ ТЕРМИНАЛЫ // SCRATCH',
+                    hwTitle: 'Дайын үй тапсырмасын мұғалімнің поштасына жіберу',
+                    hwFormatsBadge: 'Қолдау көрсетілетін файлдар: .sb3, .png, .jpg, .pdf, .docx',
+                    hwLblStudent: '1. Оқушының Аты-жөні *',
+                    hwLblClass: '2. Сынып *',
+                    hwLblTask: '3. Практикалық жұмыс *',
+                    hwLblEmail: '4. Мұғалімнің поштасы (Email) *',
+                    hwSaveEmailBtn: 'Мұғалім поштасын сақтау',
+                    hwLblComment: '5. Жұмысқа түсініктеме (міндетті емес)',
+                    hwLblFile: '6. Дайын үй тапсырмасының файлын жүкте (.sb3, скриншот, құжат)',
+                    dropZoneMainText: 'Осында бас немесе жоба файлын (.sb3) сүйреп әкел',
+                    dropZoneSubText: 'Файлдың ең үлкен өлшемі: 25 МБ дейін (Scratch .sb3, экран фотосы .png/.jpg, Word .docx)',
+                    btnRemoveFile: 'Файлды өшіру',
+                    hwResultTitle: 'Үй тапсырмасының карточкасы дайындалды!',
+                    btnSendHwEmail: 'Үй тапсырмасын мұғалімнің поштасына жіберу',
+                    btnCopyHwText: 'Есеп мәтінін көшіру (Gmail / Пошта / WhatsApp үшін)',
+                    mod4Tag: 'Қорытынды модуль // Аттестаттау',
+                    mod4Title: 'Бақылау тесті (12 сұрақ) және Кадет мадақтамасы',
+                    quizScoreLabel: 'Дұрыс жауаптар:',
+                    certBannerTitle: '🏆 КиберАкадемия Кадетінің Голографиялық Мадақтамасы',
+                    certBannerDesc: 'Портал миссияларын орындап, тесттен өт және А4 форматындағы ресми атаулы мадақтаманы басып шығар!',
+                    btnOpenCert: 'Мадақтаманы ашу және басып шығару',
+                    ktpSectionTag: 'МҰҒАЛІМНІҢ ӘДІСТЕМЕЛІК ҚОРЖЫНЫ // ҚР МЖМБС',
+                    ktpSectionHeading: 'Практикалық модулі бар күнтізбелік-тақырыптық жоспар (КТЖ)',
+                    btnDownloadWord: 'MS Word (.doc) файлын жүктеу',
+                    btnPrintKtp: 'Басып шығару',
+                    ktpConsidered: 'ҚАРАЛДЫ',
+                    ktpMoText: 'информатика пәні мұғалімдерінің ӘБ отырысында',
+                    ktpProtocol: 'Хаттама № ___ «___» ________ 20___ ж.',
+                    ktpMoHead: 'ӘБ жетекшісі _________________',
+                    ktpApproveRight: 'БЕКІТЕМІН',
+                    ktpDirector: 'Мектеп директоры _________________',
+                    ktpApproveDate: '«___» ______________ 20___ ж.',
+                    ktpDocMainTitle: 'ПРАКТИКАЛЫҚ МОДУЛІ БАР КҮНТІЗБЕЛІК-ТАҚЫРЫПТЫҚ ЖОСПАР',
+                    ktpDocSubTitle: '«Жас Өнертапқыштар КиберАкадемиясы» білім беру веб-порталы бойынша',
+                    ktpMetaSubjLbl: 'Пән:',
+                    ktpMetaSubj: 'Цифрлық сауаттылық',
+                    ktpMetaClassLbl: 'Сынып:',
+                    ktpMetaClass: '2-сынып',
+                    ktpMetaLangLbl: 'Оқыту тілдері:',
+                    ktpMetaLang: 'Орысша / Қазақша (екі тілді интерактивті курс)',
+                    ktpMetaVolumeLbl: 'Жалпы көлемі:',
+                    ktpMetaVolume: '11 сағат (4 сағ. — теория, 7 сағ. — практика)',
+                    ktpTableHeading: 'КҮНТІЗБЕЛІК-ТАҚЫРЫПТЫҚ ЖОСПАРЛАУ (ТЕОРИЯ + ПОРТАЛДАҒЫ ПРАКТИКА)',
+                    ktpResultsHeading: 'ПРАКТИКАЛЫҚ ЖҰМЫСТАР ТІЗІМІ ЖӘНЕ ҚАЛЫПТАСТЫРУШЫ БАҒАЛАУ КРИТЕРИЙЛЕРІ',
+                    footerHwLink: 'Үй жұмысын тапсыру',
+                    footerKtpLink: 'Практикасы бар КТЖ',
+                    footerTopLink: 'Жоғарыға',
+                    certHeaderSub: 'Жас Өнертапқыштар КиберАкадемиясы • Цифрлық сауаттылық',
+                    certMainWord: 'КАДЕТ МАДАҚТАМАСЫ',
+                    certAwardedTo: 'Марапатталады оқушы',
+                    certBodyText: 'цифрлық сауаттылық, киберқауіпсіздік және Scratch ортасында визуалды бағдарламалау бойынша интерактивті курсты сәтті меңгергені үшін!',
+                    certStarsLbl: 'Энерго-жұлдыздар:',
+                    certQuizLbl: 'Қорытынды тест:',
+                    certDateLbl: 'Күні:',
+                    certMentorLbl: 'Тәлімгер:',
+                    btnPrintCert: 'Мадақтаманы басып шығару (А4)',
+                    btnCloseCert: 'Жабу'
+                }
+            };
+
+            const t = dict[lang];
+            Object.keys(t).forEach(key => {
+                const el = document.getElementById(key);
+                if (el) el.textContent = t[key];
+            });
+
+            document.getElementById('heroTitle').innerHTML = lang === 'ru'
+                ? 'Добро пожаловать в <span class="text-cyan-300 neon-text-cyan">КиберАкадемию</span> Юных Изобретателей!'
+                : 'Жас Өнертапқыштар <span class="text-cyan-300 neon-text-cyan">КиберАкадемиясына</span> қош келдіңіз!';
+
+            document.getElementById('saveSb3Desc').innerHTML = lang === 'ru'
+                ? 'В верхнем меню редактора Scratch нажми <b>«Файл» → «Сохранить на свой компьютер»</b>. Скачается файл с расширением <b>.sb3</b> — прикрепи его в форме сдачи домашнего задания ниже!'
+                : 'Scratch редакторының жоғарғы мәзірінде <b>«Файл» → «Компьютерге сақтау»</b> батырмасын бас. <b>.sb3</b> кеңейтімі бар файл жүктеледі — оны төмендегі үй тапсырмасын тапсыру формасына тірке!';
+
+            document.getElementById('studentNameInput').placeholder = lang === 'ru' ? 'Например: Алихан Сериков' : 'Мысалы: Әлихан Серіков';
+            document.getElementById('ktpMinistry').innerHTML = lang === 'ru'
+                ? 'МИНИСТЕРСТВО ПРОСВЕЩЕНИЯ РЕСПУБЛИКИ КАЗАХСТАН<br>ОБЩЕОБРАЗОВАТЕЛЬНАЯ ШКОЛА'
+                : 'ҚАЗАҚСТАН РЕСПУБЛИКАСЫ ОҚУ-АҒАРТУ МИНИСТРЛІГІ<br>ЖАЛПЫ БІЛІМ БЕРЕТІН МЕКТЕП';
+
+            const bodyHidden = document.getElementById('ktpBody').classList.contains('hidden');
+            document.getElementById('ktpToggleText').textContent = bodyHidden
+                ? (lang === 'ru' ? 'Развернуть' : 'Ашу')
+                : (lang === 'ru' ? 'Свернуть' : 'Жабу');
+
+            document.getElementById('heroHelperLabel').textContent = lang === 'ru' ? currentAvatar.ru : currentAvatar.kz;
+            const currentYear = new Date().getFullYear();
+            document.getElementById('footerCopyright').textContent = `КиберАкадемия // Neo-Tokyo Junior HUD • ${currentYear}`;
+            renderDevices();
+            updateSorterCard();
+            renderSafetyCards();
+            renderTextPrac();
+            resetScratchStage();
+            renderQuiz();
+            renderKtpTable();
+        }
+
+        // ================= ИНИЦИАЛИЗАЦИЯ =================
+        window.onload = function () {
+            const currentYear = new Date().getFullYear();
+            document.getElementById('footerCopyright').textContent = `КиберАкадемия // Neo-Tokyo Junior HUD • ${currentYear}`;
+            document.getElementById('certDate').textContent = `${currentYear} г.`;
+            loadStateFromLocal();
+            renderDevices();
+            updateSorterCard();
+            renderSafetyCards();
+            renderTextPrac();
+            resetScratchStage();
+            renderQuiz();
+            renderKtpTable();
+            initHomeworkDropZone();
+        };
+    </script>
+</body>
+</html>
